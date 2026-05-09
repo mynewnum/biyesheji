@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>实践训练 - 敬畏生命知识检测</title>
+    <script src="js/vue.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"
+        integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"
+        integrity="sha384-nvAa0+6Qg9clwYCGGPpDQLVpLNn0fRaROjHqs13t4Ggj3Ez50XnGQqc/r8MhnRDZ" crossorigin="anonymous">
+    </script>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+        integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #e0f7e9 0%, #a5d6a7 100%);
+            min-height: 100vh;
+            color: #2e7d32;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .decoration {
+            position: absolute;
+            z-index: 1;
+        }
+        
+        .tree {
+            width: 100px;
+            height: 120px;
+            background: #388e3c;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+        
+        .tree:after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            background: #5d4037;
+            bottom: -40px;
+            left: 40px;
+        }
+        
+        .cloud {
+            width: 120px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            animation: float 6s infinite ease-in-out;
+        }
+        
+        .cloud:before, .cloud:after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+        
+        .cloud:before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 20px;
+        }
+        
+        .cloud:after {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            right: 20px;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .bird {
+            position: absolute;
+            bottom: 40px;
+            right: 15%;
+            font-size: 30px;
+            animation: fly 12s linear infinite;
+        }
+        
+        @keyframes fly {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-50px) translateY(-15px); }
+            50% { transform: translateX(-100px) translateY(0); }
+            75% { transform: translateX(-150px) translateY(15px); }
+            100% { transform: translateX(-200px) translateY(0); }
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.15);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px dashed #81c784;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #1b5e20;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(129, 199, 132, 0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #4caf50;
+        }
+        
+        .exam-info {
+            background: #f1f8e9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4caf50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px 20px;
+        }
+        
+        .info-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .question-container {
+            margin-bottom: 40px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.1);
+            border: 2px solid #c8e6c9;
+            display: none;
+        }
+        
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.7rem;
+        }
+        
+        .question-text {
+            font-size: 1.7rem;
+            color: #2e7d32;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f8fdf8;
+            border: 2px solid #c8e6c9;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.7rem;
+        }
+        
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+            border-color: #4caf50;
+        }
+        
+        .option.selected {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        }
+        
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .matching-container {
+            margin-top: 20px;
+        }
+        .match-pair {
+            margin-bottom: 35px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 25px;
+        }
+        .match-question {
+            font-weight: bold;
+            font-size: 1.7rem;
+            margin-bottom: 12px;
+            color: #2c5e2a;
+            background: #eef5ea;
+            padding: 10px 15px;
+            border-radius: 20px;
+        }
+        .drag-sources-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .drag-source {
+            background: #fff3e0;
+            border: 2px solid #ffb74d;
+            border-radius: 40px;
+            padding: 8px 16px;
+            cursor: grab;
+            transition: 0.2s;
+            font-weight: 500;
+            font-size: 1.7rem;
+        }
+        .drag-source:active {
+            cursor: grabbing;
+        }
+        .drag-source.dragging {
+            opacity: 0.4;
+        }
+        .drop-zone {
+            display: inline-block;
+            background: #f5f5f5;
+            border: 2px dashed #8bc34a;
+            border-radius: 40px;
+            padding: 10px 20px;
+            min-width: 220px;
+            margin: 10px 0;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .drop-zone.drag-over {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+        .drop-zone.filled {
+            background: #c8e6c9;
+            border: 2px solid #2e7d32;
+            cursor: pointer;
+        }
+        .match-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-reset-match {
+            background: #ffb74d;
+            color: #3e2723;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 1.4rem;
+        }
+        
+        .feedback-area {
+            display: none;
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .btn-prev {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+        
+        .btn-prev:hover:not(:disabled) {
+            background: #4caf50;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-next {
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            color: white;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+            color: white;
+            display: none;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border: none;
+            color: #666;
+        }
+        
+        .back-button-container {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px dashed #81c784;
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 1.7rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.5s ease;
+        }
+        
+        .result-score {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .result-message {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .mistake-analysis {
+            background: #f8fdf8;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .mistake-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #a5d6a7;
+        }
+        
+        .mistake-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f44336;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .mistake-item.correct-item {
+            border-left-color: #4caf50;
+            background: #f1f8e9;
+        }
+        
+        .mistake-question {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .mistake-detail {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        .mistake-your {
+            color: #f44336;
+        }
+        
+        .mistake-correct {
+            color: #2e7d32;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .modal-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .modal-btn-retry {
+            background: #f44336;
+            color: white;
+        }
+        
+        .modal-btn-close {
+            background: #4caf50;
+            color: white;
+        }
+
+        .modal-btn-next {
+            background: #2e7d32 !important;
+            color: white !important;
+            display: block !important;
+            flex: 1;
+        }
+        
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration tree"></div>
+    <div class="decoration cloud"></div>
+    <div class="decoration bird">🦜</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📝 实践训练</h1>
+            <p class="subtitle">检测你对"敬畏生命"知识的掌握程度</p>
+        </div>
+        
+        <div class="exam-info">
+            <div class="info-item"><div class="info-value" id="currentQuestion">1</div><div class="info-label">当前大题</div></div>
+            <div class="info-item"><div class="info-value" id="scoreDisplay">0</div><div class="info-label">得分</div></div>
+            <div class="info-item"><div class="info-value" id="timeDisplay">5:00</div><div class="info-label">剩余时间</div></div>
+        </div>
+        
+        <div class="question-container" id="questionContainer"></div>
+        
+        <div class="feedback-area" id="feedbackArea"></div>
+        
+        <div class="button-container">
+            <button class="btn btn-prev" id="prevBtn" disabled>← 上一题</button>
+            <button class="btn btn-next" id="nextBtn" disabled>下一题 →</button>
+            <button class="btn btn-submit" id="submitBtn">提交试卷</button>
+        </div>
+        
+        <div class="back-button-container">
+            <a href="choics.html" class="back-button">← 返回选择页面</a>
+        </div>
+    </div>
+    
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <h2 id="resultTitle">测试结果</h2>
+            <div class="result-score" id="resultScore">0</div>
+            <div class="result-message" id="resultMessage"></div>
+            <div class="mistake-analysis" id="mistakeAnalysis"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-retry" id="retryBtn">重新测试</button>
+                <button class="modal-btn modal-btn-close" id="closeBtn">关闭</button>
+                <button class="modal-btn modal-btn-next" id="nextLevelBtn">进入下一关</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 单选题数据（保留解析用于错题本）
+        const singleQuestions = [
+            {
+                id: 1,
+                question: "以下关于'生命至上'的理解，最准确的是？",
+                options: ["A. 在紧急情况下，优先考虑最年轻的生命", "B. 将生命价值放在第一位，珍视每一个生命", "C. 只有人类的生命才需要被保护", "D. 为了集体利益可以牺牲个人生命"],
+                correctAnswer: 1,
+                explanation: "生命至上意味着将生命价值放在第一位，珍视每一个生命。它强调所有生命都是宝贵的，都应该得到尊重和保护。"
+            },
+            {
+                id: 2,
+                question: "小明看到路边的流浪猫受伤了，下列做法中最能体现'敬畏生命'的是？",
+                options: ["A. 觉得可怜但觉得不是自己的责任", "B. 通知动物保护组织来救助", "C. 拍照发朋友圈表达同情", "D. 立即离开以免惹麻烦"],
+                correctAnswer: 1,
+                explanation: "通知动物保护组织来救助既体现了对生命的关爱，又采取了实际有效的行动。"
+            },
+            {
+                id: 3,
+                question: "下列哪种情况最能体现'尊重生命发展的规律'？",
+                options: ["A. 为了让植物长得更快，每天施肥3次", "B. 在养殖场给动物注射大量生长激素", "C. 根据季节变化调整农作物的种植", "D. 将野生动物长期圈养在家里"],
+                correctAnswer: 2,
+                explanation: "根据季节变化调整农作物的种植尊重了植物的自然生长规律。"
+            },
+            {
+                id: 4,
+                question: "关于'生命的脆弱与坚强'，下列说法正确的是？",
+                options: ["A. 生命只有脆弱的一面，需要完全依赖保护", "B. 生命只有坚强的一面，不需要任何帮助", "C. 生命既脆弱需要保护，又坚强能够创造奇迹", "D. 生命的脆弱和坚强与敬畏生命无关"],
+                correctAnswer: 2,
+                explanation: "生命具有双重性：既脆弱又坚强，这正是我们敬畏生命的理由。"
+            },
+            {
+                id: 5,
+                question: "下列行为中，不符合'敬畏生命'原则的是？",
+                options: ["A. 为受伤的小鸟搭建临时庇护所", "B. 遵守交通规则保护行人和自己", "C. 看到欺凌现象时上前制止", "D. 为了取乐而伤害小动物"],
+                correctAnswer: 3,
+                explanation: "为了取乐而伤害小动物是直接违背敬畏生命原则的行为。"
+            }
+        ];
+
+        // 深度匹配题数据（保留解析）
+        const matchItems = [
+            { 
+                left: "1. 面对濒危物种栖息地被破坏，真正的敬畏生命应该怎么做？",
+                correct: "积极参与生态保护，维护生物多样性",
+                options: ["积极参与生态保护，维护生物多样性", "将濒危动物全部迁入动物园", "停止一切开发活动，完全隔离"],
+                explanation: "敬畏生命要求我们积极参与生态保护，维护生物多样性，而不是简单隔离或转移。"
+            },
+            { 
+                left: "2. 一位医生在重大疫情中不顾个人安危救治病人，体现了什么原则？",
+                correct: "生命至上，将人的生命健康放在首位",
+                options: ["生命至上，将人的生命健康放在首位", "个人英雄主义，追求名誉", "服从命令，机械执行"],
+                explanation: "这体现了生命至上的原则，将人的生命健康放在首位是敬畏生命的具体体现。"
+            },
+            { 
+                left: "3. 基因编辑婴儿的伦理争议，主要警示我们应如何对待生命？",
+                correct: "遵循生命规律，不跨越伦理红线",
+                options: ["遵循生命规律，不跨越伦理红线", "科技可以无限制改造生命", "只要对人类有益就可以尝试"],
+                explanation: "基因编辑婴儿事件警示我们，必须遵循生命规律，不能跨越伦理红线。"
+            },
+            { 
+                left: "4. 对于临终患者，尊重其意愿不进行过度无意义的抢救，体现了？",
+                correct: "尊重生命的自然过程与尊严",
+                options: ["尊重生命的自然过程与尊严", "放弃治疗等于放弃生命", "家属必须坚持抢救到底"],
+                explanation: "尊重临终患者的意愿，不进行过度无意义的抢救，体现了尊重生命的自然过程与尊严。"
+            },
+            { 
+                left: "5. 在网络上发现有人发表轻生言论，最恰当的做法是？",
+                correct: "关爱他人，主动寻求专业帮助",
+                options: ["关爱他人，主动寻求专业帮助", "留言鼓励但不过多干涉", "忽略处理，认为只是情绪宣泄"],
+                explanation: "发现轻生言论时，应当关爱他人，主动寻求专业帮助，这是对生命的尊重。"
+            }
+        ];
+        
+        let examData = {
+            currentIndex: 0,
+            totalSections: 6,
+            score: 0,
+            timeLeft: 300,
+            singleAnswers: new Array(5).fill(undefined),
+            matchAnswers: new Array(5).fill(null)
+        };
+        
+        let timerInterval;
+        
+        // DOM 元素
+        const questionContainer = document.getElementById('questionContainer');
+        const currentQuestionSpan = document.getElementById('currentQuestion');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultModal = document.getElementById('resultModal');
+        const resultScore = document.getElementById('resultScore');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const mistakeAnalysis = document.getElementById('mistakeAnalysis');
+        const retryBtn = document.getElementById('retryBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        
+        // 计算总分并更新显示
+        function updateDisplay() {
+            let total = 0;
+            for(let i=0;i<5;i++) {
+                if(examData.singleAnswers[i] !== undefined && examData.singleAnswers[i] === singleQuestions[i].correctAnswer) total += 10;
+            }
+            for(let i=0;i<5;i++) {
+                if(examData.matchAnswers[i] === matchItems[i].correct) total += 10;
+            }
+            scoreDisplay.textContent = total;
+        }
+        
+        function loadSection(index) {
+            currentQuestionSpan.textContent = index+1;
+            if(index < 5) {
+                renderSingleQuestion(index);
+            } else {
+                renderMatchingSection();
+            }
+            updateButtonStates();
+        }
+        
+        function renderSingleQuestion(idx) {
+            const q = singleQuestions[idx];
+            const selectedVal = examData.singleAnswers[idx];
+            let optionsHtml = '';
+            q.options.forEach((opt, i) => {
+                let cls = 'option';
+                if(selectedVal === i) cls += ' selected';
+                optionsHtml += `<div class="${cls}" data-opt-index="${i}" onclick="selectSingleOption(${idx}, ${i})">
+                                    <div class="option-letter">${String.fromCharCode(65+i)}</div>
+                                    <div class="option-text">${opt}</div>
+                                </div>`;
+            });
+            const cardHtml = `<div class="question-card active" id="singleCard">
+                                <div class="question-number">第 ${idx+1} 题 / 共5道单选题</div>
+                                <div class="question-text">${q.question}</div>
+                                <div class="options-container">${optionsHtml}</div>
+                            </div>`;
+            questionContainer.innerHTML = cardHtml;
+        }
+        
+        function renderMatchingSection() {
+            let matchHtml = `<div class="question-card active" id="matchingCard">
+                                <div class="question-number">配对题 (拖拽配对)</div>
+                                <div class="question-text">请将每个情境拖拽到对应的正确选项上（每个情境有3个备选，只有1个正确）</div>
+                                <div class="matching-container" id="matchingContainer">`;
+            for(let i=0; i<matchItems.length; i++) {
+                const currentMatch = examData.matchAnswers[i];
+                const isFilled = currentMatch !== null;
+                const optionsList = matchItems[i].options;
+                let dragSourcesHtml = `<div class="drag-sources-group">`;
+                optionsList.forEach(opt => {
+                    dragSourcesHtml += `<div class="drag-source" draggable="true" data-drag-value="${opt}" data-pair-src="${i}">${opt}</div>`;
+                });
+                dragSourcesHtml += `</div>`;
+                matchHtml += `<div class="match-pair" data-pair-idx="${i}">
+                                <div class="match-question">${matchItems[i].left}</div>
+                                <div class="match-item">
+                                    ${dragSourcesHtml}
+                                    <div class="drop-zone" data-drop-idx="${i}" data-current-value="${currentMatch || ''}">${isFilled ? currentMatch : '⬅️ 将正确的选项拖拽至此区域'}</div>
+                                </div>
+                            </div>`;
+            }
+            matchHtml += `<button type="button" class="btn-reset-match" id="resetMatchBtn">重置所有配对</button>
+                        </div></div>`;
+            questionContainer.innerHTML = matchHtml;
+            attachDragEventsForMatch();
+            const resetBtn = document.getElementById('resetMatchBtn');
+            if(resetBtn) resetBtn.onclick = () => resetAllMatches();
+        }
+        
+        function attachDragEventsForMatch() {
+            const dragSources = document.querySelectorAll('.drag-source');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dragSources.forEach(drag => {
+                drag.setAttribute('draggable', 'true');
+                drag.addEventListener('dragstart', handleDragStart);
+                drag.addEventListener('dragend', handleDragEnd);
+            });
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('click', (e) => { 
+                    e.stopPropagation();
+                    if(zone.dataset.currentValue) clearMatch(zone); 
+                });
+            });
+        }
+        
+        let draggingValue = null;
+        
+        function handleDragStart(e) {
+            draggingValue = e.target.getAttribute('data-drag-value');
+            e.dataTransfer.setData('text/plain', draggingValue);
+            e.target.classList.add('dragging');
+        }
+        
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggingValue = null;
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            const dropZone = e.target.closest('.drop-zone');
+            if(!dropZone) return;
+            const dropIdx = parseInt(dropZone.dataset.dropIdx);
+            if(isNaN(dropIdx)) return;
+            const dragVal = e.dataTransfer.getData('text/plain');
+            if(!dragVal) return;
+            const targetItem = matchItems[dropIdx];
+            if(targetItem.correct === dragVal) {
+                examData.matchAnswers[dropIdx] = dragVal;
+                dropZone.textContent = dragVal;
+                dropZone.classList.add('filled');
+                dropZone.dataset.currentValue = dragVal;
+            }
+            updateDisplay();
+            dropZone.classList.remove('drag-over');
+        }
+        
+        function clearMatch(zone) {
+            const idx = parseInt(zone.dataset.dropIdx);
+            if(examData.matchAnswers[idx]) {
+                examData.matchAnswers[idx] = null;
+                zone.textContent = '⬅️ 将正确的选项拖拽至此区域';
+                zone.classList.remove('filled');
+                zone.dataset.currentValue = '';
+                updateDisplay();
+            }
+        }
+        
+        function resetAllMatches() {
+            for(let i=0;i<matchItems.length;i++) {
+                examData.matchAnswers[i] = null;
+                const zone = document.querySelector(`.drop-zone[data-drop-idx="${i}"]`);
+                if(zone) {
+                    zone.textContent = '⬅️ 将正确的选项拖拽至此区域';
+                    zone.classList.remove('filled');
+                    zone.dataset.currentValue = '';
+                }
+            }
+            updateDisplay();
+        }
+        
+        function updateButtonStates() {
+            prevBtn.disabled = (examData.currentIndex === 0);
+            if(examData.currentIndex === examData.totalSections-1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+            if(examData.currentIndex < 5) {
+                const hasAnswer = examData.singleAnswers[examData.currentIndex] !== undefined;
+                nextBtn.disabled = !hasAnswer;
+            } else {
+                nextBtn.disabled = false;
+            }
+        }
+        
+        function nextSection() {
+            if(examData.currentIndex < examData.totalSections-1) {
+                examData.currentIndex++;
+                loadSection(examData.currentIndex);
+                updateDisplay();
+            }
+        }
+        
+        function prevSection() {
+            if(examData.currentIndex > 0) {
+                examData.currentIndex--;
+                loadSection(examData.currentIndex);
+                updateDisplay();
+            }
+        }
+        
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                examData.timeLeft--;
+                let mins = Math.floor(examData.timeLeft/60);
+                let secs = examData.timeLeft%60;
+                timeDisplay.textContent = `${mins}:${secs<10?'0'+secs:secs}`;
+                if(examData.timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+                if(examData.timeLeft < 60) timeDisplay.style.color = '#f44336';
+            }, 1000);
+        }
+        
+        function submitExam() {
+            clearInterval(timerInterval);
+            let totalScore = 0;
+            
+            // 收集错题
+            let mistakes = [];
+            
+            // 单选题错题收集
+            for(let i=0;i<5;i++) {
+                const isCorrect = (examData.singleAnswers[i] === singleQuestions[i].correctAnswer);
+                if(isCorrect) totalScore += 10;
+                else {
+                    const userAnswer = examData.singleAnswers[i];
+                    const userText = userAnswer !== undefined ? singleQuestions[i].options[userAnswer] : "未作答";
+                    const correctText = singleQuestions[i].options[singleQuestions[i].correctAnswer];
+                    mistakes.push({
+                        type: "单选题",
+                        num: i+1,
+                        question: singleQuestions[i].question,
+                        userAnswer: userText,
+                        correctAnswer: correctText,
+                        explanation: singleQuestions[i].explanation,
+                        isCorrect: false
+                    });
+                }
+            }
+            
+            // 配对题错题收集
+            for(let i=0;i<5;i++) {
+                const isCorrect = (examData.matchAnswers[i] === matchItems[i].correct);
+                if(isCorrect) totalScore += 10;
+                else {
+                    const userAnswer = examData.matchAnswers[i] || "未作答";
+                    mistakes.push({
+                        type: "配对题",
+                        num: i+1,
+                        question: matchItems[i].left,
+                        userAnswer: userAnswer,
+                        correctAnswer: matchItems[i].correct,
+                        explanation: matchItems[i].explanation,
+                        isCorrect: false
+                    });
+                }
+            }
+            
+            examData.score = totalScore;
+            resultScore.textContent = examData.score;
+            const isPass = examData.score >= 60;
+            resultTitle.textContent = isPass ? '🎉 恭喜通过测试！' : '😔 需要继续努力';
+            resultMessage.textContent = isPass ? `得分${examData.score}分，你已深刻理解敬畏生命的多维智慧。` : `得分${examData.score}分，未达合格线（60分），建议查看错题解析后重新学习。`;
+            
+            // 生成错题解析HTML
+            if(mistakes.length === 0) {
+                mistakeAnalysis.innerHTML = `<div style="text-align:center;color:#4caf50;">🎉 太棒了！全对！所有题目都回答正确！</div>`;
+            } else {
+                let mistakesHtml = `<div class="mistake-title">📖 错题解析（共${mistakes.length}题）</div>`;
+                mistakes.forEach((m, idx) => {
+                    mistakesHtml += `
+                        <div class="mistake-item">
+                            <div class="mistake-question">${m.type} ${m.num}：${m.question}</div>
+                            <div class="mistake-detail">
+                                <span class="mistake-your">❌ 你的答案：${m.userAnswer}</span><br>
+                                <span class="mistake-correct">✅ 正确答案：${m.correctAnswer}</span><br>
+                                <span style="color:#2e7d32;">📝 解析：${m.explanation}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                mistakeAnalysis.innerHTML = mistakesHtml;
+            }
+            
+            nextLevelBtn.style.display = isPass ? "block" : "none";
+            resultModal.style.display = 'flex';
+        }
+        
+        function retryExam() {
+            examData = {
+                currentIndex: 0,
+                singleAnswers: new Array(5).fill(undefined),
+                matchAnswers: new Array(5).fill(null),
+                timeLeft: 300,
+                score: 0,
+                totalSections: 6
+            };
+            resultModal.style.display = 'none';
+            clearInterval(timerInterval);
+            startTimer();
+            loadSection(0);
+            updateDisplay();
+            timeDisplay.style.color = '';
+        }
+        
+        function closeResult() { resultModal.style.display = 'none'; }
+
+        function goToNextLevel() {
+            window.location.href = "summary.html";
+        }
+        
+        window.selectSingleOption = function(qIdx, optIdx) {
+            if(examData.singleAnswers[qIdx] !== undefined) return;
+            examData.singleAnswers[qIdx] = optIdx;
+            renderSingleQuestion(qIdx);
+            updateButtonStates();
+            updateDisplay();
+        };
+        
+        nextBtn.addEventListener('click', nextSection);
+        prevBtn.addEventListener('click', prevSection);
+        submitBtn.addEventListener('click', submitExam);
+        retryBtn.addEventListener('click', retryExam);
+        closeBtn.addEventListener('click', closeResult);
+        nextLevelBtn.addEventListener('click', goToNextLevel);
+        
+        window.addEventListener('load', () => {
+            startTimer();
+            loadSection(0);
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>

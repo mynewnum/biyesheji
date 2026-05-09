@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>VR生命展厅 · 生命奇境研学任务</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: url("img/b1.png") center center / cover no-repeat fixed;
+            font-family: 'Segoe UI', 'Roboto', 'Microsoft YaHei', sans-serif;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 30%, rgba(180, 210, 150, 0.2), rgba(30, 40, 20, 0.3));
+            pointer-events: none; z-index: 0;
+        }
+
+        .stage {
+            position: relative; width: 100%; height: 100vh; z-index: 1;
+        }
+
+        /* ========= 左上角 放大镜 + 第一站标题 ========= */
+        .first-stop {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 9991;
+            background: rgba(255, 250, 225, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px 20px 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border: 1px solid rgba(200, 180, 100, 0.6);
+            transition: all 0.2s;
+        }
+        .first-stop:hover {
+            transform: scale(1.02);
+            background: rgba(255, 250, 210, 0.95);
+        }
+        .magnifier {
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+        .stop-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2c6e3c, #548235);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            border-left: 2px solid #b8944c;
+            padding-left: 12px;
+            line-height: 1.2;
+        }
+
+        /* ========= 右上角 返回按钮（绿色基调） ========= */
+        .return-top-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9991;
+            background: rgba(60, 100, 50, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid #8bb56a;
+            border-radius: 60px;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f7fce3;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .return-top-btn:hover {
+            background: rgba(45, 85, 35, 0.95);
+            transform: scale(1.02);
+            border-color: #c6e0a3;
+        }
+        .return-top-btn:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 550px) {
+            .first-stop { top: 16px; left: 16px; padding: 5px 14px 5px 12px; gap: 8px; }
+            .magnifier { font-size: 22px; }
+            .stop-text { font-size: 1rem; }
+            .return-top-btn { top: 16px; right: 16px; padding: 6px 18px; font-size: 0.85rem; }
+        }
+
+        /* 人物 */
+        .character-box {
+            position: fixed; left: -350px; bottom: 10px; width: 200px;
+            z-index: 9990; transition: left 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .character-box.show { left: 30px; }
+        .character-box img { width: 150%; display: block; }
+
+        .speech-bubble {
+            position: absolute; left: 220px; top: 10px; width: 260px;
+            background: #fff; padding: 12px 16px; border-radius: 16px;
+            font-size: 16px; line-height: 1.5; color: #2d4d2a;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15); border: 2px solid #a0ce7c;
+            opacity: 0; transform: translateY(10px); transition: all 0.4s ease; pointer-events: none;
+        }
+        .speech-bubble.show { opacity: 1; transform: translateY(0); }
+        .speech-bubble::before {
+            content: ""; position: absolute; left: -8px; top: 20px;
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 8px solid #fff;
+        }
+
+        /* 查收按钮 — 简洁风格，感叹号右上方倾斜 */
+        .receive-btn {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(125deg, #f3e5c0, #e7d8ae);
+            color: #2a4b1e;
+            border: none;
+            padding: 14px 36px;
+            border-radius: 80px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Segoe UI', 'Roboto', system-ui;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+            z-index: 9991;
+            opacity: 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #c7b27a;
+        }
+        .receive-btn.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .receive-btn:active {
+            transform: translate(-50%, -48%) scale(0.97);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        /* 感叹号右上方倾斜 */
+        .exclamation-mark {
+            display: inline-block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #c33c2c;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transform: rotate(8deg) translateY(-6px);
+            margin-left: 6px;
+            line-height: 1;
+        }
+        .btn-text {
+            display: inline-block;
+        }
+
+        /* 任务卡片 — 简洁美观 */
+        .task-content {
+            position:absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.6);
+            background: #fffef8;
+            padding: 32px 32px 40px;
+            border-radius: 48px;
+            width: 90%;
+            max-width: 520px;
+            text-align: center;
+            color: #2a572a;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+            border: 1px solid #cfdba8;
+            z-index: 9995;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.45s cubic-bezier(0.2, 0.95, 0.3, 1.05);
+            backdrop-filter: blur(2px);
+        }
+        .task-content.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        /* 简洁头部 */
+        .task-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3f7543;
+            border-bottom: 2px solid #c2da9e;
+            display: inline-block;
+            padding-bottom: 6px;
+            margin-bottom: 24px;
+        }
+        .task-desc {
+            font-size: 1.15rem;
+            line-height: 1.5;
+            background: #faf8ef;
+            padding: 20px 20px;
+            border-radius: 36px;
+            margin: 12px 0 28px;
+            color: #3b5730;
+            border: 1px solid #e1e2c7;
+        }
+        .ready-btn {
+            background: linear-gradient(130deg, #95b86b, #7aa34f);
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #45682a;
+            transition: 0.07s linear;
+            font-family: inherit;
+        }
+        .ready-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #45682a;
+        }
+
+        /* VR 容器 - 增强隔离 */
+        .vr-container {
+            position: fixed !important;
+            top: 0 !important; left: 0 !important;
+            width: 100vw !important; height: 100vh !important;
+            background: #000 !important; z-index: 9999 !important;
+            display: none; overflow: hidden;
+        }
+        /* 关键修复：隔离父级所有可能影响3D渲染的CSS属性 */
+        .vr-iframe {
+            position: absolute; top: 0; left: 0;
+            width: 100vw !important; height: 100vh !important;
+            border: none; object-fit: cover; display: block;
+            transform: none !important;
+            filter: none !important;
+            backdrop-filter: none !important;
+            isolation: isolate;
+        }
+        .close-vr {
+            position: absolute; top: 28px; right: 28px;
+            background: rgba(25,25,20,0.7); backdrop-filter: blur(12px);
+            color: #fffaec; font-size: 18px; font-weight: 600;
+            padding: 12px 28px; border-radius: 60px;
+            border: 1px solid rgba(255, 230, 150, 0.6);
+            cursor: pointer; z-index: 99999; transition: all 0.25s;
+        }
+        .close-vr::before { content: "←"; font-size: 22px; font-weight: bold; }
+
+        /* 问卷卡片 */
+        .life-quiz-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(20,25,12,0.75); backdrop-filter: blur(8px);
+            z-index: 20000; display: flex; align-items: center; justify-content: center;
+            visibility: hidden; opacity: 0; transition: all 0.3s ease;
+        }
+        .life-quiz-overlay.active { visibility: visible; opacity: 1; }
+        .quiz-card {
+            background: #fffef7; max-width: 550px; width: 90%;
+            border-radius: 64px; padding: 32px 28px 40px; text-align: center;
+            box-shadow: 0 40px 55px rgba(0,0,0,0.4); border: 2px solid #ffefc8;
+            transition: all 0.2s;
+        }
+        .quiz-title {
+            font-size: 1.8rem; font-weight: 800;
+            background: linear-gradient(120deg, #367a57, #20583b);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .sentence-area {
+            background: #f3efdf; padding: 24px 20px; border-radius: 48px;
+            margin: 24px 0; font-size: 1.3rem; color: #2b4d2a;
+        }
+        .blank-highlight {
+            display: inline-block; min-width: 110px; background: #e5dbbb;
+            border-radius: 60px; padding: 6px 18px; font-weight: 800;
+            color: #3f6b34; border-bottom: 3px solid #b89f5c;
+        }
+        .options-group {
+            display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+        }
+        .opt-btn {
+            background: #ede3cd; border: none; padding: 12px 28px;
+            border-radius: 60px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+        }
+        .opt-btn.selected { background: #7fb073; color: white; }
+        .quiz-close-btn {
+            background: #dcc088; border: none; padding: 12px 32px;
+            border-radius: 10px; font-weight: bold; cursor: pointer;
+        }
+
+        /* 问答题区域样式 */
+        .questions-area {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .question-item {
+            margin-bottom: 20px;
+        }
+        .question-label {
+            font-weight: 600;
+            color: #3f6b34;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 1rem;
+        }
+        .answer-input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #cfdba8;
+            background: #fefcf0;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .answer-input:focus {
+            border-color: #8bb56a;
+            box-shadow: 0 0 0 2px rgba(100, 140, 70, 0.2);
+        }
+        .submit-answers {
+            background: #7aa34f;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        /* ========= 成功视图样式 + 统一按钮组 ========= */
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+        .success-message p {
+            font-size: 1.2rem;
+            color: #2a572a;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        /* 统一按钮组容器 (flex布局，适应移动端) */
+        .success-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        /* 基础按钮样式 — 与页面其他主要按钮（ready-btn / receive-btn）风格统一 */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(125deg, #95b86b, #7aa34f);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+            font-family: inherit;
+            letter-spacing: 1px;
+            backdrop-filter: blur(2px);
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.02);
+        }
+        .action-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        /* 返回选择页面按钮 (暖褐色，呼应自然风格) */
+        .return-btn {
+            background: linear-gradient(125deg, #b38f5a, #8b6946);
+        }
+        /* 下一关按钮 (更鲜活的森林绿，带小箭头) */
+        .next-btn {
+            background: linear-gradient(125deg, #6d9e4b, #4c7a33);
+            box-shadow: 0 6px 14px rgba(60, 90, 30, 0.3);
+        }
+        .next-btn::after {
+            content: " ➡️";
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+        .next-btn:hover::after {
+            transform: translateX(4px);
+        }
+
+        .reentry-btn {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(125deg, #5f8b55, #3b6e3c);
+            border: none; padding: 14px 38px; border-radius: 80px;
+            font-size: 1.1rem; font-weight: bold; color: #fef7cf;
+            cursor: pointer; z-index: 120; box-shadow: 0 12px 22px rgba(0,0,0,0.3);
+        }
+        .return-choice-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            background: linear-gradient(135deg, #a27b5c, #7c5d42);
+            border: none; padding: 14px 32px; border-radius: 80px;
+            font-weight: bold; color: #fffae9; cursor: pointer; z-index: 130;
+        }
+
+        @media (max-width: 768px) {
+            .character-box { width: 220px; }
+            .speech-bubble { left: 180px; width: 180px; font-size: 13px; }
+            .receive-btn { padding: 10px 28px; font-size: 1.2rem; gap: 8px; }
+            .exclamation-mark { font-size: 1.7rem; transform: rotate(8deg) translateY(-4px); }
+            .task-content { padding: 24px 24px 32px; max-width: 92%; }
+            .task-title { font-size: 1.5rem; }
+            .task-desc { font-size: 1rem; }
+            .action-btn { padding: 10px 24px; font-size: 0.9rem; }
+            .success-buttons { gap: 12px; }
+        }
+        @media (max-width: 450px) {
+            .character-box { width: 180px; }
+            .speech-bubble { left: 140px; width: 160px; font-size: 12px; padding: 10px 12px; }
+            .receive-btn { font-size: 1rem; padding: 8px 20px; }
+            .exclamation-mark { font-size: 1.4rem; transform: rotate(8deg) translateY(-3px); }
+            .action-btn { padding: 8px 20px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 左上角放大镜 + 第一站 -->
+<div class="first-stop">
+    <div class="magnifier">🔍</div>
+    <div class="stop-text">第一站：生命展厅</div>
+</div>
+
+<!-- 右上角返回按钮（绿色基调） -->
+<button class="return-top-btn" id="returnTopBtn">🍃 返回选择页面</button>
+
+<div class="character-box" id="characterBox">
+    <img src="img/shouwei.gif" alt="人物">
+    <div class="speech-bubble" id="speechBubble">欢迎来到生命展厅关卡，在这里你将进入VR展厅，依次观看关于生命的视频!</div>
+</div>
+
+<!-- 查收按钮：文字为“您有一张任务卡待查收”，感叹号在文字右上方倾斜 -->
+<button class="receive-btn" id="receiveBtn">
+    <span class="btn-text">您有一张任务卡待查收</span>
+    <span class="exclamation-mark">!</span>
+</button>
+
+<!-- 任务卡片（简洁版） -->
+<div class="task-content" id="taskContent">
+    <div class="task-title">✦ 任务卡 ✦</div>
+    <div class="task-desc">
+        🌱 请认真观看三段VR生命影片 🌱<br>
+        思考每个视频中所含的生物的生命特点<br>
+    </div>
+    <button class="ready-btn" id="readyBtn"> 进入VR展厅 🚀</button>
+</div>
+
+<!-- VR 容器 -->
+<div class="vr-container" id="vrContainer">
+    <button class="close-vr" id="closeVRBtn">观看完毕</button>
+    <div id="vrFrameWrapper"></div>
+</div>
+
+<!-- 问卷 + 问答题 + 成功信息（含下一关按钮） -->
+<div id="lifeQuizOverlay" class="life-quiz-overlay">
+    <div class="quiz-card" id="quizCard">
+        <!-- 初始选择视图 -->
+        <div id="quizChoiceView">
+            <div class="quiz-icon">🌿💚</div>
+            <div class="quiz-title">心灵共鸣 · 生命思悟</div>
+            <div class="sentence-area" id="sentenceDisplay">
+                通过这些生命画面，我懂得了：我们应当 <span id="blankWord" class="blank-highlight">______</span> 生命。
+            </div>
+            <div class="options-group" id="optionsGroup">
+                <button data-value="尊重" class="opt-btn">A 尊重</button>
+                <button data-value="珍惜" class="opt-btn">B 珍惜</button>
+                <button data-value="敬畏" class="opt-btn">C 敬畏</button>
+                <button data-value="守护" class="opt-btn">D 守护</button>
+            </div>
+            <button id="confirmQuizBtn" class="quiz-close-btn">下一步✨</button>
+        </div>
+
+        <!-- 问答题视图（初始隐藏） -->
+        <div id="quizQuestionsView" style="display: none;">
+            <div class="quiz-title">✨ 生命特点 · 小思考 ✨</div>
+            <div class="questions-area">
+                <div class="question-item">
+                    <div class="question-label">🌱 人的生命特点：</div>
+                    <input type="text" id="answerHuman" class="answer-input" placeholder="">
+                </div>
+                <div class="question-item">
+                    <div class="question-label">🐘 动物的生命特点：</div>
+                    <input type="text" id="answerAnimal" class="answer-input" placeholder="">
+                </div>
+                <div class="question-item">
+                    <div class="question-label">🌻 植物的生命特点：</div>
+                    <input type="text" id="answerPlant" class="answer-input" placeholder="">
+                </div>
+            </div>
+            <button id="submitAnswersBtn" class="submit-answers">提交答案 ✨</button>
+        </div>
+
+        <!-- 成功消息视图（添加“下一关”按钮） -->
+        <div id="successMessageView" style="display: none;">
+            <div class="success-message">
+                <div style="font-size: 3rem; margin-bottom: 16px;">🎉</div>
+                <p>你回答得很棒！无论什么生命，都值得我们关爱与敬畏。<br>恭喜你完成本次关卡，请选择继续冒险或返回营地~</p>
+                <div class="success-buttons">
+                    <button id="finalReturnBtn" class="action-btn return-btn">🏠 返回选择页面</button>
+                    <button id="nextLevelBtn" class="action-btn next-btn">🌿 下一关：生命之旅</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const characterBox = document.getElementById('characterBox');
+    const speechBubble = document.getElementById('speechBubble');
+    const receiveBtn = document.getElementById('receiveBtn');
+    const taskContent = document.getElementById('taskContent');
+    const readyBtn = document.getElementById('readyBtn');
+    const vrContainer = document.getElementById('vrContainer');
+    const closeVRBtn = document.getElementById('closeVRBtn');
+    const vrFrameWrapper = document.getElementById('vrFrameWrapper');
+    const quizOverlay = document.getElementById('lifeQuizOverlay');
+    const blankSpan = document.getElementById('blankWord');
+    const optionBtns = document.querySelectorAll('.opt-btn');
+    const confirmQuizBtn = document.getElementById('confirmQuizBtn');
+    const returnTopBtn = document.getElementById('returnTopBtn');
+    const quizChoiceView = document.getElementById('quizChoiceView');
+    const quizQuestionsView = document.getElementById('quizQuestionsView');
+    const successMessageView = document.getElementById('successMessageView');
+    const submitAnswersBtn = document.getElementById('submitAnswersBtn');
+    const finalReturnBtn = document.getElementById('finalReturnBtn');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+
+    let selectedValue = null;
+    let reentryButton = null;
+    let returnButton = null;
+    let isVROpen = false;
+    let loadTimeout = null;
+
+    // 右上角返回按钮直接跳转（模块选择页面）
+    returnTopBtn.onclick = () => {
+        location.href = 'choics.html';
+    };
+
+    // 人物 + 气泡 出现
+    setTimeout(() => {
+        characterBox.classList.add('show');
+        setTimeout(() => speechBubble.classList.add('show'), 400);
+        setTimeout(() => {
+            receiveBtn.classList.add('show');
+        }, 700);
+    }, 300);
+
+    // 点击查收按钮 → 显示任务卡片
+    receiveBtn.onclick = () => {
+        receiveBtn.style.opacity = '0';
+        receiveBtn.style.pointerEvents = 'none';
+        receiveBtn.style.display = 'none';
+        taskContent.classList.add('show');
+    };
+
+    // 改进：彻底销毁VR iframe并释放资源
+    function destroyVR() {
+        if (loadTimeout) {
+            clearTimeout(loadTimeout);
+            loadTimeout = null;
+        }
+        // 清空wrapper并移除所有iframe
+        while (vrFrameWrapper.firstChild) {
+            const child = vrFrameWrapper.firstChild;
+            if (child.tagName === 'IFRAME') {
+                // 尝试释放WebGL上下文
+                try {
+                    const win = child.contentWindow;
+                    if (win && win.dispatchEvent) {
+                        win.dispatchEvent(new Event('beforeunload'));
+                    }
+                } catch(e) {}
+            }
+            vrFrameWrapper.removeChild(child);
+        }
+        vrContainer.style.display = 'none';
+        isVROpen = false;
+    }
+
+    // 关闭VR 并 展示问卷（优化清理）
+    function closeVRAndQuiz() {
+        destroyVR();
+        if(returnButton) returnButton.style.display = 'flex';
+        showLifeQuiz();
+    }
+
+    // 进入VR - 增强稳定性和错误恢复
+    readyBtn.onclick = () => {
+        if(isVROpen) return;
+        isVROpen = true;
+
+        taskContent.classList.remove('show');
+        vrContainer.style.display = 'block';
+        vrFrameWrapper.innerHTML = ''; // 彻底清空
+        
+        const iframe = document.createElement('iframe');
+        iframe.src = 'html/default.html';
+        iframe.className = 'vr-iframe';
+        // 关键：允许所有必要特性，确保VR/WebGL正常工作
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('allow', 'xr-spatial-tracking; gyroscope; accelerometer; autoplay; fullscreen; camera; microphone');
+        iframe.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-forms allow-modals allow-presentation');
+        
+        // 样式强制隔离（防止父级CSS干扰）
+        iframe.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; border:none; transform:none; filter:none; isolation:isolate;';
+        
+        // 加载成功回调
+        iframe.onload = () => {
+            if (loadTimeout) clearTimeout(loadTimeout);
+            console.log('VR场景加载成功');
+            // 强制触发iframe内resize事件，确保three.js适配尺寸
+            try {
+                const win = iframe.contentWindow;
+                if (win) {
+                    win.dispatchEvent(new Event('resize'));
+                    // 额外派发一个自定义尺寸同步事件
+                    const evt = new CustomEvent('vr-container-resize', { detail: { width: window.innerWidth, height: window.innerHeight } });
+                    win.dispatchEvent(evt);
+                }
+            } catch(e) { console.warn('无法派发resize事件，可能跨域限制', e); }
+        };
+        
+        // 加载失败回调（网络错误、文件404等）
+        iframe.onerror = (e) => {
+            console.error('VR场景加载失败:', e);
+            if (loadTimeout) clearTimeout(loadTimeout);
+            alert('VR场景加载失败，请检查网络或文件路径。\n将返回任务卡片。');
+            destroyVR();
+            taskContent.classList.add('show');
+        };
+        
+        // 超时保护：15秒内未加载成功则视为失败
+        loadTimeout = setTimeout(() => {
+            if (vrContainer.style.display === 'block' && isVROpen) {
+                console.error('VR场景加载超时');
+                alert('VR场景加载超时，请稍后重试。');
+                destroyVR();
+                taskContent.classList.add('show');
+            }
+        }, 15000);
+        
+        vrFrameWrapper.appendChild(iframe);
+        removeButtons();
+    };
+    
+    closeVRBtn.onclick = closeVRAndQuiz;
+    window.closeVR = closeVRAndQuiz;
+
+    // 显示问卷（初始选择视图）
+    function showLifeQuiz() {
+        selectedValue = null;
+        blankSpan.innerText = '______';
+        optionBtns.forEach(b => b.classList.remove('selected'));
+        quizChoiceView.style.display = 'block';
+        quizQuestionsView.style.display = 'none';
+        successMessageView.style.display = 'none';
+        quizOverlay.classList.add('active');
+    }
+
+    // 选项点击事件
+    optionBtns.forEach(btn => {
+        btn.onclick = () => {
+            selectedValue = btn.dataset.value;
+            blankSpan.innerText = selectedValue;
+            optionBtns.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        };
+    });
+
+    // 下一步：必须选择“敬畏”
+    confirmQuizBtn.onclick = () => {
+        if (!selectedValue) {
+            alert('请先选择一个感悟 🌱');
+            return;
+        }
+        if (selectedValue !== '敬畏') {
+            alert('请选择“敬畏”生命，继续深度思考之旅 🌱');
+            return;
+        }
+        quizChoiceView.style.display = 'none';
+        quizQuestionsView.style.display = 'block';
+        successMessageView.style.display = 'none';
+        // 清空上次输入（可选）
+        document.getElementById('answerHuman').value = '';
+        document.getElementById('answerAnimal').value = '';
+        document.getElementById('answerPlant').value = '';
+    };
+
+    // 提交问答题答案
+    submitAnswersBtn.onclick = () => {
+        const humanAnswer = document.getElementById('answerHuman').value.trim();
+        const animalAnswer = document.getElementById('answerAnimal').value.trim();
+        const plantAnswer = document.getElementById('answerPlant').value.trim();
+
+        if (!humanAnswer || !animalAnswer || !plantAnswer) {
+            alert('请先填写三个生命特点的思考（每个空都要填）✨');
+            return;
+        }
+        // 显示成功视图
+        quizQuestionsView.style.display = 'none';
+        successMessageView.style.display = 'block';
+    };
+
+    // 返回选择页面按钮（成功视图中）
+    finalReturnBtn.onclick = () => {
+        location.href = 'choics.html';
+    };
+
+    // ========= 下一关按钮（跳转到第二关：生命之旅 task1.html） =========
+    if (nextLevelBtn) {
+        nextLevelBtn.onclick = () => {
+            location.href = 'task1.html';
+        };
+    }
+
+    // 辅助函数（原有，保留但未主动调用，不影响主流程）
+    function removeButtons() {
+        if(reentryButton) reentryButton.remove();
+        if(returnButton) returnButton.remove();
+    }
+    function createReentryButton() {
+        if(reentryButton) return;
+        const btn = document.createElement('button');
+        btn.className = 'reentry-btn';
+        btn.innerText = '🌌 再次进入生命展厅';
+        btn.onclick = () => {
+            if(isVROpen) return;
+            // 复用readyBtn逻辑
+            readyBtn.onclick();
+        };
+        document.body.appendChild(btn);
+        reentryButton = btn;
+    }
+    function createReturnButton() {
+        if(returnButton) return;
+        const btn = document.createElement('button');
+        btn.className = 'return-choice-btn';
+        btn.innerText = '返回选择页面';
+        btn.onclick = () => location.href = 'choics.html';
+        document.body.appendChild(btn);
+        returnButton = btn;
+    }
+    
+    // 可选的：监听窗口尺寸变化，动态通知iframe（若同源）
+    window.addEventListener('resize', () => {
+        const iframe = document.querySelector('.vr-iframe');
+        if (iframe && iframe.contentWindow && isVROpen) {
+            try {
+                iframe.contentWindow.dispatchEvent(new Event('resize'));
+            } catch(e) {}
+        }
+    });
+</script>
+</body>
+</html>

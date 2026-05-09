@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>学习模块选择 - 森林童趣版</title>
+    <!-- Bootstrap 3 CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+          integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 全局魔法棒光标 */
+            cursor: url('img/magic-wand.cur'), auto;
+        }
+
+        /* 页面基础样式：还原之前的背景+布局 */
+        html {
+            font-size: 14px;
+            height: 100%;
+        }
+        body {
+            background-image: url('img/beijing.jpg'); /* 森林背景图 */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            /* 增加顶部内边距，为左上角固定按钮留出空间，避免遮挡模块内容 */
+            padding: 70px 15px 30px 15px;
+            font-family: "Comic Sans MS", "幼圆", "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+            position: relative; /* 为角色定位做准备 */
+        }
+
+        /* 容器样式：缩小最大宽度，适配短按钮 */
+        .container {
+            width: 100%;
+            max-width: 420px; /* 缩小容器宽度，匹配短按钮 */
+            padding: 0 15px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5; /* 保证按钮在角色上层 */
+        }
+
+        /* 模块容器：竖排线性排列，优化间距 */
+        .modules-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* 加大按钮间距，更透气 */
+            width: 100%;
+            padding: 20px 0;
+            align-items: center; /* 按钮居中显示 */
+        }
+
+        /* 模块卡片样式：童趣造型+缩小长度 */
+        .module-card {
+            background: #ffffff; /* 白色填充 */
+            border: 2px solid #8B4513; /* 树木枝干色描边 */
+            /* 童趣不规则圆角：云朵/糖果风格 */
+            border-radius: 40px 20px 40px 20px / 20px 40px 20px 40px;
+            /* 轻微童趣切角，不夸张 */
+            clip-path: polygon(
+                8% 0%,   
+                100% 5%, 
+                92% 100%,
+                0% 95%   
+            );
+            padding: 17px; /* 少量内边距，增加呼吸感 */
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(139, 69, 19, 0.12); /* 柔和阴影 */
+            width: 120%; /* 缩小卡片长度（原100%） */
+            height: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 童趣装饰：小斑点，增加可爱感 */
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #FFE135;
+            opacity: 0.8;
+        }
+
+        .module-card::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFE135;
+            opacity: 0.8;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px) rotate(0.8deg) scale(1.02); /* 轻微放大+旋转，更灵动 */
+            box-shadow: 0 10px 20px rgba(139, 69, 19, 0.2);
+            border-color: #DAA520; /* hover时描边偏暖黄，更活泼 */
+        }
+
+        /* 模块内部按钮样式：童趣风格+匹配短长度+渐变填充 */
+        .grid-button {
+            /* 浅黄渐变填充，不遮挡文字 */
+            background: linear-gradient(145deg, #FFF9E6, #FFFAF0);
+            color: #8B4513; /* 枝干色字体，清晰醒目 */
+            border: none;
+            padding: 16px 0; /* 适中内边距，保证按钮饱满 */
+            /* 按钮圆角匹配卡片童趣造型 */
+            border-radius: 35px 18px 35px 18px / 18px 35px 18px 35px;
+            font-size: 1.2rem; /* 字号适中，可爱 */
+            font-weight: 900;
+            letter-spacing: 2px; /* 加大字间距，更童趣 */
+            cursor: url('img/magic-wand.cur'), pointer; /* 按钮处魔法棒光标 */
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: center;
+            /* 字体阴影增加立体感，童趣风格 */
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            z-index: 1;
+            font-family: "Comic Sans MS", "幼圆", sans-serif; /* 童趣字体 */
+        }
+
+        .grid-button:hover {
+            background: linear-gradient(145deg, #FFF3CD, #FFF9E6);
+            transform: scale(1.01);
+        }
+
+        .grid-button:active {
+            transform: scale(0.97);
+            background: linear-gradient(145deg, #FFE135, #FFF3CD);
+        }
+
+        /* ========== 新增：返回初始页面按钮（森林风格，与背景完美融合） ========== */
+        .btn-return-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;  /* 置于顶层，确保可点 */
+            background: linear-gradient(135deg, #2C5E2E, #1D3E1A); /* 深森林绿渐变，像树荫 */
+            color: #FEF5E7;   /* 奶油白，模仿桦树皮色泽 */
+            border: 2px solid #DAA06D;  /* 温暖橡木色边框，柔和过渡 */
+            border-radius: 48px 24px 48px 24px / 28px 48px 28px 48px; /* 童趣不规则圆角，与卡片呼应 */
+            padding: 10px 22px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            font-family: "Comic Sans MS", "幼圆", "Segoe UI Emoji", sans-serif;
+            letter-spacing: 1px;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,240,0.3);
+            cursor: url('img/magic-wand.cur'), pointer;
+            transition: all 0.25s ease-in-out;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+            white-space: nowrap; /* 防止文字换行 */
+        }
+
+        /* 按钮悬浮动画：仿佛树叶轻拂 */
+        .btn-return-home:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: linear-gradient(135deg, #3E7540, #2A5A26);
+            border-color: #F4C542;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,250,210,0.5);
+            color: #FFF8E7;
+        }
+
+        /* 点击效果：按入泥土的质感 */
+        .btn-return-home:active {
+            transform: translateY(2px) scale(0.98);
+            background: linear-gradient(135deg, #1F4A1C, #143010);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: 0.05s;
+        }
+
+        /* 为返回按钮增加小小的森林元素 : 左侧小叶片装饰（纯CSS不干扰文字） */
+        .btn-return-home::before {
+            content: "🌲";
+            font-size: 1rem;
+            margin-right: 8px;
+            display: inline-block;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+            transition: transform 0.2s ease;
+        }
+
+        /* hover时小树苗轻轻摇晃，增添童趣 */
+        .btn-return-home:hover::before {
+            transform: rotate(5deg) scale(1.08);
+        }
+
+        /* 守卫角色：右侧底部，添加气泡框 */
+        .potato-character {
+            position: absolute;
+            right: 50px;
+            bottom: 5px;
+            width: 240px;
+            z-index: 3;
+            animation: slideInBounceRight 1.8s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateX(100%);
+            pointer-events: none;
+        }
+
+        /* 狐狸角色：左侧底部，和之前样式一致 */
+        .potato-charactertwo {
+            position: absolute;
+            left: 50px;
+            bottom: 5px;
+            width: 240px;
+            z-index: 3;
+            animation: slideInBounceLeft 1.8s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        /* 守卫气泡框样式 */
+        .speech-bubble {
+            position:absolute;
+            top: -35px;
+            left: -110px;
+            width: 220px;
+            background: white;
+            border: 3px solid #8B4513;
+            border-radius: 20px 20px 5px 20px; /* 童趣气泡圆角 */
+            padding: 15px;
+            font-family: "Comic Sans MS", "幼圆", sans-serif;
+            font-size: 1.3rem;
+            color: #8B4513;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            opacity: 0;
+            animation: fadeInBubble 1s ease-out 2s forwards; /* 角色动画后显示气泡 */
+            pointer-events: none;
+        }
+
+        /* 角色动画：和之前保持一致 */
+        @keyframes slideInBounceRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            70% { transform: translateX(-20px); opacity: 1; }
+            85% { transform: translateX(10px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideInBounceLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            70% { transform: translateX(20px); opacity: 1; }
+            85% { transform: translateX(-10px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* 气泡框渐入动画 */
+        @keyframes fadeInBubble {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 响应式适配：多设备优化 ========== */
+        @media (max-width: 992px) {
+            .potato-character, .potato-charactertwo {
+                width: 180px;
+            }
+            .speech-bubble {
+                width: 200px;
+                top: -100px;
+                left: -180px;
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+            .btn-return-home {
+                padding: 8px 18px;
+                font-size: 0.95rem;
+                top: 15px;
+                left: 15px;
+            }
+            .btn-return-home::before {
+                font-size: 0.9rem;
+            }
+            body {
+                padding-top: 65px;  /* 确保按钮不覆盖内容 */
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                max-width: 380px; /* 平板进一步缩小容器 */
+            }
+            .grid-button {
+                padding: 14px 0;
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+            }
+            .module-card {
+                border-width: 1.5px;
+                width: 92%; /* 平板略加宽，保证点击区域 */
+            }
+            .potato-character {
+                right: 20px;
+                bottom: 20px;
+                width: 150px;
+            }
+            .potato-charactertwo {
+                left: 20px;
+                bottom: 20px;
+                width: 150px;
+            }
+            .speech-bubble {
+                width: 180px;
+                top: -90px;
+                left: -160px;
+                font-size: 0.85rem;
+                padding: 10px;
+            }
+            .btn-return-home {
+                padding: 7px 16px;
+                font-size: 0.9rem;
+                top: 12px;
+                left: 12px;
+                border-radius: 40px 20px 40px 20px;
+            }
+            body {
+                padding-top: 62px;
+            }
+        }
+        @media (max-width: 576px) {
+            .container {
+                max-width: 100%;
+            }
+            .modules-wrapper {
+                gap: 15px;
+            }
+            .grid-button {
+                padding: 12px 0;
+                font-size: 1rem;
+            }
+            .module-card {
+                border-width: 1px;
+                width: 95%; /* 手机几乎占满，保证点击 */
+            }
+            .potato-character {
+                width: 120px;
+                right: 10px;
+                bottom: 10px;
+            }
+            .potato-charactertwo {
+                width: 120px;
+                left: 10px;
+                bottom: 10px;
+            }
+            .speech-bubble {
+                width: 150px;
+                top: -80px;
+                left: -140px;
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+            .btn-return-home {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                top: 10px;
+                left: 10px;
+                white-space: nowrap;
+            }
+            .btn-return-home::before {
+                font-size: 0.8rem;
+                margin-right: 5px;
+            }
+            body {
+                padding-top: 58px;
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+
+        /* 针对超小设备防止文字挤压 */
+        @media (max-width: 420px) {
+            .btn-return-home {
+                padding: 5px 10px;
+                font-size: 0.75rem;
+            }
+            .btn-return-home::before {
+                font-size: 0.7rem;
+                margin-right: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 新增：返回初始页面按钮（森林风格，左上角固定） ========== -->
+    <button class="btn-return-home" id="returnHomeBtn">返回初始页面</button>
+
+    <!-- 按钮容器 -->
+    <div class="container">
+        <div class="modules-wrapper row">
+            <div id="modulesContainer" class="col-xs-12">
+                <!-- 动态生成模块按钮 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 守卫角色（右侧）+ 气泡框 -->
+    <div class="potato-character">
+        <!-- 气泡框 -->
+        <div class="speech-bubble">请依次选择关卡，开始我们的旅程吧！</div>
+        <img src="img/shouwei.gif" alt="生命探索小向导" style="width: 100%;">
+    </div>
+
+    <!-- 狐狸角色（左侧） -->
+    <div class="potato-charactertwo">
+        <img src="img/fox.gif" alt="狐狸角色" style="width: 100%;">
+    </div>
+
+    <!-- Bootstrap依赖 -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"
+            integrity="sha384-nvAa0+6Qg9clwYCGGPpDQLVpLNn0fRaROjHqs13t4Ggj3Ez50XnGQqc/r8MhnRDZ" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"
+            integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
+
+    <script>
+        // 模块数据 (六个学习模块)
+        const columns = [
+            { title: '勇士的战前准备', page: 'review.html' },
+            { title: '第一关：生命展厅', page: 'new class.html' },
+            { title: '第二关：生命之旅', page: 'task1.html' },
+            { title: '第三关：守护生命', page: 'task2.html' },
+            { title: '实践训练', page: 'practice.html' },
+            { title: '课堂总结', page: 'summary.html' }
+        ];
+
+        const modulesContainer = document.getElementById('modulesContainer');
+
+        // 生成所有模块（保留童趣样式，无序号）
+        columns.forEach((column, index) => {
+            const moduleDiv = document.createElement('div');
+            moduleDiv.className = 'module-card';
+            
+            moduleDiv.innerHTML = `
+                <button class="grid-button" data-column="${index + 1}" data-page="${column.page}">
+                    ${column.title}
+                </button>
+            `;
+            
+            modulesContainer.appendChild(moduleDiv);
+        });
+
+        // 模块按钮点击事件（原有跳转逻辑，添加轻微动效）
+        document.querySelectorAll('.grid-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const columnNum = this.getAttribute('data-column');
+                const pageFile = this.getAttribute('data-page');
+                
+                // 点击视觉反馈：温暖黄闪
+                this.style.background = '#FFE135';
+                this.style.color = '#5A2E0E';
+                this.textContent = '✨ 跳转中 ✨';
+                this.disabled = true;
+    
+                setTimeout(() => {
+                    window.location.href = pageFile;
+                }, 500);
+            });
+        });
+
+        // 键盘快捷键 (1-6 快速跳转模块)
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            if (key >= '1' && key <= '6') {
+                const button = document.querySelector(`.grid-button[data-column="${key}"]`);
+                if (button) button.click();
+            }
+        });
+
+        // ========== 新增功能：返回初始页面按钮逻辑（森林风格，稳定跳转） ==========
+        const returnBtn = document.getElementById('returnHomeBtn');
+        if (returnBtn) {
+            returnBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 添加短暂反馈：文字微调并禁用快速双击
+                const originalText = this.innerHTML;
+                this.innerHTML = '🌿 返回中 🌿';
+                this.disabled = true;
+                this.style.opacity = '0.9';
+                
+                // 跳转至初始页面（假设入口为index.html，与当前模块选择页面同目录）
+                // 可根据实际项目修改，符合森林背景主题的“返回初始页面”功能
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 280);
+                
+                // 恢复文本（但跳转后页面卸载，无需恢复，仅用于极端情况）
+                setTimeout(() => {
+                    if (this.disabled) {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                        this.style.opacity = '1';
+                    }
+                }, 400);
+            });
+        }
+
+        // 防止重复生成导致的潜在错误: 确保所有动态元素均正确挂载
+        // 可选：为返回按钮添加额外优雅的 hover 音效感（纯样式满足，无音频）
+        console.log("森林秘境·学习模块已加载，返回按钮点缀左上角，匹配自然风格");
+    </script>
+</body>
+</html>

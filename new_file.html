@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>森林村落 · 爱心守护者</title>
+    <script src="js/vue.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js" integrity="sha384-nvAa0+6Qg9clwYCGGPpDQLVpLNn0fRaROjHqs13t4Ggj3Ez50XnGQqc/r8MhnRDZ" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #a1d4a0 0%, #6f9e6f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            padding: 20px;
+            margin: 0;
+            position: relative;
+        }
+
+        .game-container {
+            background-color: #f9e7b3;
+            border-radius: 72px;
+            padding: 20px 24px 24px 24px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 48px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            background-color: #cbe5b4;
+        }
+
+        .title-box {
+            background: #f3bc6c;
+            border-radius: 60px;
+            padding: 12px 32px;
+            color: #2d3e2b;
+            font-weight: bold;
+            font-size: 1.9rem;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: inset 0 -2px 0 #b4622a, 0 8px 16px rgba(0,0,0,0.15);
+            display: inline-block;
+            width: auto;
+        }
+
+        .start-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 10px 0;
+        }
+
+        .start-btn {
+            background-color: #ffb347;
+            border: none;
+            font-family: inherit;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 12px 48px;
+            border-radius: 60px;
+            color: #2c4724;
+            cursor: pointer;
+            transition: 0.2s ease;
+            box-shadow: 0 8px 0 #a45d2a;
+            transform: translateY(-3px);
+            letter-spacing: 3px;
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #a45d2a;
+        }
+
+        .start-btn:hover {
+            background-color: #ffa01e;
+            transform: translateY(-4px);
+            box-shadow: 0 9px 0 #a45d2a;
+        }
+
+        .controls-tip {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 1.8rem;
+            background: #f1e2b0;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 6px 24px;
+            border-radius: 60px;
+            color: #4a6338;
+            font-weight: bold;
+        }
+
+        .hearts-overlay {
+            position: absolute;
+            top: 35px;
+            left: 45px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 8px 18px;
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+            font-size: 28px;
+            letter-spacing: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border: 2px solid #ffdfa5;
+            pointer-events: none;
+        }
+
+        .choice-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff9e8;
+            border-radius: 48px;
+            padding: 24px 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 4px solid #ffcf8a;
+            z-index: 1000;
+            text-align: center;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 280px;
+        }
+
+        .choice-modal p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4a5a3a;
+        }
+
+        .choice-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .choice-btn {
+            background: #ffb347;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.8rem;
+            box-shadow: 0 3px 0 #a45d2a;
+            transition: 0.05s linear;
+        }
+        .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a45d2a; }
+
+        .game-message {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3e2bdd;
+            color: #fff0b5;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 100;
+            font-size: 1.8rem;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+        .fade-out { animation: fadeOut 1s forwards; }
+
+        /* 游戏规则弹窗 */
+        .rule-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff9e8;
+            border-radius: 48px;
+            padding: 30px 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 4px solid #ffb347;
+            z-index: 9999;
+            text-align: center;
+            font-family: inherit;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 300px;
+        }
+        .rule-modal h2 {
+            color: #e65100;
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+        }
+        .rule-modal p {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .know-btn {
+            background: #ffb347;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 0 #a45d2a;
+            transition: 0.05s linear;
+            margin-top: 8px;
+        }
+        .know-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #a45d2a;
+        }
+
+        @media (max-width: 550px) {
+            .title-box { font-size: 1.9rem; padding: 8px 20px; margin-bottom: 10px; }
+            .start-btn { font-size: 1.8rem; padding: 8px 32px; }
+            .controls-tip { font-size: 1.8rem; }
+            .hearts-overlay { top: 25px; left: 30px; padding: 4px 12px; font-size: 30px; }
+            .game-message { font-size: 1.8rem; white-space: nowrap; bottom: 80px; }
+            .rule-modal { padding: 20px 25px; min-width: 260px; }
+            .rule-modal p { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 返回任务二按钮 - 左下角 -->
+    <button id="backToTaskBtn" style="
+        position: absolute;
+        bottom: 20px;
+        left: 10px;
+        background: #f3bc6c;
+        border: none;
+        font-family: inherit;
+        font-size: 2.1rem;
+        font-weight: bold;
+        padding: 10px 20px;
+        border-radius: 30px;
+        color: #2c4724;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #b4622a;
+        z-index: 200;
+        transition: 0.1s ease;
+    ">
+        ← 返回任务二
+    </button>
+    
+    <script>
+        document.getElementById('backToTaskBtn').onclick = () => location.href = 'task2.html';
+    </script>
+
+    <div class="game-container" style="position: relative;">
+        <div class="title-box">🌳 森林村落 · 爱心守护者</div>
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+        <div id="heartsOverlay" class="hearts-overlay" style="display: none;">
+            <span>❤️</span><span>❤️</span><span>❤️</span>
+        </div>
+        <div class="start-btn-wrapper">
+            <button class="start-btn" id="startGameBtn">🌼 开始游戏 🌼</button>
+        </div>
+    </div>
+
+    <!-- 游戏规则弹窗 -->
+    <div class="rule-modal" id="ruleModal">
+        <h2>📜 爱心守护规则</h2>
+        <p>请依次点击界面的蝴蝶，房子和小羊进行抉择 <br><br>
+        ⚠️ 请注意！<br>
+        你的抉择将会产生不同结局，请认真思考后做出选择！<br>
+        用智慧与爱心守护每一个生命 </p>
+        <button class="know-btn" id="knowRuleBtn">我已知晓</button>
+    </div>
+
+    <script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const CW = 900;
+        const CH = 600;
+        
+        // 游戏状态
+        let gameStarted = false;
+        let hearts = 3;
+        
+        // 房子数据
+        const houses = [
+            { x: 120, y: 140, w: 48, h: 44, color: '#E0A878', roofColor: '#B45F2B', doorColor: '#F7D44A', onFire: false, fireAnim: 0 },
+            { x: 720, y: 210, w: 48, h: 44, color: '#D99E6B', roofColor: '#AA6F3C', doorColor: '#F3CD81', onFire: false, fireAnim: 0 },
+            { x: 380, y: 430, w: 48, h: 44, color: '#E8B28C', roofColor: '#BC784A', doorColor: '#FADB8F', onFire: false, fireAnim: 0 }
+        ];
+        
+        // 蝴蝶数据
+        let butterfliesData = [];
+        
+        // 羊的数据
+        let sheepList = [];
+        let sheepPen = { x: 700, y: 45, width: 160, height: 110 };
+        
+        // 其他背景元素
+        let decorations = [];
+        let riverCreatures = [];
+        let waterRipples = [];
+        let forestGuard = { x: 520, y: 380, dialogText: "小勇士和我一起守卫生命吧！" };
+        
+        // 动画控制
+        let animationId = null;
+        let activeModal = null;
+        
+        const startBtn = document.getElementById('startGameBtn');
+        const heartsOverlay = document.getElementById('heartsOverlay');
+        const ruleModal = document.getElementById('ruleModal');
+        const knowRuleBtn = document.getElementById('knowRuleBtn');
+        
+        // 辅助：关闭所有选择弹窗
+        function closeActiveModal() {
+            if (activeModal) {
+                activeModal.remove();
+                activeModal = null;
+            }
+        }
+        
+        // 重置游戏状态 (不自动开始，仅重置数据)
+        function resetGameData() {
+            hearts = 3;
+            for (let h of houses) {
+                h.onFire = false;
+                h.fireAnim = 0;
+            }
+            closeActiveModal();
+            // 重置羊和蝴蝶的点击特效标志 (可选)
+            if (sheepList) {
+                for(let s of sheepList) s.justClicked = false;
+            }
+            if (butterfliesData) {
+                for(let b of butterfliesData) b.justClicked = false;
+            }
+        }
+        
+        // 真正开始游戏 (启动游戏逻辑，显示爱心，清除火灾)
+        function launchGame() {
+            if (gameStarted) {
+                // 如果已经在游戏中，先完全重置再开始
+                gameStarted = false;
+                resetGameData();
+            }
+            // 重置所有状态
+            resetGameData();
+            gameStarted = true;
+            hearts = 3;
+            updateHeartsDisplay();
+            heartsOverlay.style.display = 'flex';
+            // 确保所有房子火焰清除
+            for (let h of houses) {
+                h.onFire = false;
+                h.fireAnim = 0;
+            }
+            showMessage("❤️ 游戏开始！点击蝴蝶、小羊和房子，用爱心守护每一个生命 ❤️", true);
+        }
+        
+        // 游戏失败后的重置 (显示开始按钮，停止游戏，清空状态)
+        function gameOverAndReset() {
+            if (!gameStarted) return;
+            gameStarted = false;
+            hearts = 3;
+            heartsOverlay.style.display = 'none';
+            // 清除火灾
+            for (let h of houses) {
+                h.onFire = false;
+                h.fireAnim = 0;
+            }
+            closeActiveModal();
+            // 显示开始按钮（如果之前隐藏了）
+            if (startBtn) startBtn.style.display = 'inline-block';
+            // 重置守护者对话
+            forestGuard.dialogText = "小勇士和我一起守卫生命吧！";
+        }
+        
+        // 更新生命值显示
+        function updateHeartsDisplay() {
+            if (!gameStarted) return;
+            let heartsHtml = '';
+            for (let i = 0; i < hearts; i++) heartsHtml += '<span>❤️</span>';
+            for (let i = hearts; i < 3; i++) heartsHtml += '<span style="opacity:0.3;">🖤</span>';
+            heartsOverlay.innerHTML = heartsHtml;
+        }
+        
+        function showMessage(msg, isGood = true) {
+            let msgDiv = document.createElement('div');
+            msgDiv.className = 'game-message';
+            msgDiv.innerText = msg;
+            msgDiv.style.backgroundColor = isGood ? '#2d6a4fdd' : '#9e2d2ddd';
+            document.body.appendChild(msgDiv);
+            setTimeout(() => {
+                msgDiv.classList.add('fade-out');
+                setTimeout(() => msgDiv.remove(), 1000);
+            }, 2000);
+        }
+        
+        function loseHeart(reason) {
+            if (hearts <= 0 || !gameStarted) return;
+            hearts--;
+            updateHeartsDisplay();
+            showMessage(reason + " ❤️‍失去一颗心！", false);
+            if (hearts <= 0) {
+                showMessage("💔 游戏失败... 爱心耗尽，点击「开始游戏」重新挑战 💔", false);
+                gameOverAndReset();
+            }
+        }
+        
+        // ========== 羊点击处理 ==========
+        function handleSheepClick(sheep) {
+            if (!gameStarted) {
+                showMessage("🌸 请先点击「开始游戏」按钮吧！", false);
+                return;
+            }
+            if (hearts <= 0) {
+                showMessage("游戏已经结束了，点击开始游戏重新挑战~", false);
+                return;
+            }
+            
+            showMessage("🐑 我生病了，好难受... 🐑", false);
+            
+            if (activeModal) activeModal.remove();
+            let modal = document.createElement('div');
+            modal.className = 'choice-modal';
+            modal.innerHTML = `
+                <p>🐑 小羊虚弱地躺在草地上...</p>
+                <div class="choice-buttons">
+                    <button class="choice-btn" id="sheepChoiceA">A选项：反正是羊，又不是人，我才不管</button>
+                    <button class="choice-btn" id="sheepChoiceB">B选项：小羊需要医生进行治疗</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            activeModal = modal;
+            
+            const btnA = document.getElementById('sheepChoiceA');
+            const btnB = document.getElementById('sheepChoiceB');
+            
+            btnA.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                loseHeart("😢 冷漠地走开，小羊更难过了...");
+                sheep.justClicked = true;
+                setTimeout(() => { if(sheep) sheep.justClicked = false; }, 500);
+            };
+            
+            btnB.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                showMessage("🎉 你学会了关爱他人生命！小羊康复了 🎉", true);
+                sheep.justClicked = true;
+                setTimeout(() => { if(sheep) sheep.justClicked = false; }, 500);
+            };
+        }
+        
+        function checkSheepClick(mx, my) {
+            for (let i = 0; i < sheepList.length; i++) {
+                const s = sheepList[i];
+                const dx = mx - s.currentX;
+                const dy = my - s.currentY;
+                if (Math.sqrt(dx*dx + dy*dy) < 20) {
+                    handleSheepClick(s);
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // ========== 房子火灾处理 ==========
+        function handleHouseFire(houseIndex) {
+            if (!gameStarted) {
+                showMessage("🌸 请先点击「开始游戏」按钮吧！", false);
+                return;
+            }
+            if (hearts <= 0) {
+                showMessage("游戏已经结束了，点击开始游戏重新挑战~", false);
+                return;
+            }
+            const house = houses[houseIndex];
+            if (house.onFire) {
+                showMessage("这栋房子已经处理过火灾了~", false);
+                return;
+            }
+            
+            house.onFire = true;
+            house.fireAnim = 0;
+            showMessage("房子着火了，怎么办？🔥", false);
+            
+            if (activeModal) activeModal.remove();
+            let modal = document.createElement('div');
+            modal.className = 'choice-modal';
+            modal.innerHTML = `
+                <p>🏠🔥 房子着火了！危急时刻你选择？</p>
+                <div class="choice-buttons">
+                    <button class="choice-btn" id="fireChoiceA">A选项：我要带着我的钱逃出去！</button>
+                    <button class="choice-btn" id="fireChoiceB">B选项：应该尽快逃出去保证安全！</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            activeModal = modal;
+            
+            const btnA = document.getElementById('fireChoiceA');
+            const btnB = document.getElementById('fireChoiceB');
+            
+            btnA.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                loseHeart("😢 回去拿钱差点被火烧伤...");
+                setTimeout(() => { house.onFire = false; }, 1500);
+            };
+            
+            btnB.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                showMessage(" 恭喜你！你学会了把生命放在第一位！ 🎉", true);
+                setTimeout(() => { house.onFire = false; }, 1200);
+            };
+        }
+        
+        function checkHouseClick(mx, my) {
+            for (let i = 0; i < houses.length; i++) {
+                const h = houses[i];
+                if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) {
+                    handleHouseFire(i);
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // ========== 蝴蝶点击处理 ==========
+        function handleButterflyClick(butterfly) {
+            if (!gameStarted) {
+                showMessage("🌸 请先点击「开始游戏」按钮吧！", false);
+                return;
+            }
+            if (hearts <= 0) {
+                showMessage("游戏已经结束了，点击开始游戏重新挑战~", false);
+                return;
+            }
+            
+            if (activeModal) activeModal.remove();
+            let modal = document.createElement('div');
+            modal.className = 'choice-modal';
+            modal.innerHTML = `
+                <p>🦋 美丽的小蝴蝶飞到你身边~</p>
+                <div class="choice-buttons">
+                    <button class="choice-btn" id="butterflyChoiceA">A选项：蝴蝶好漂亮我要带它回家</button>
+                    <button class="choice-btn" id="butterflyChoiceB">B选项：希望小蝴蝶健康快乐地成长！</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            activeModal = modal;
+            
+            const btnA = document.getElementById('butterflyChoiceA');
+            const btnB = document.getElementById('butterflyChoiceB');
+            
+            btnA.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                loseHeart("😢 把蝴蝶带回家让它失去了自由...");
+                butterfly.justClicked = true;
+                setTimeout(() => { if(butterfly) butterfly.justClicked = false; }, 300);
+            };
+            
+            btnB.onclick = () => {
+                modal.remove();
+                activeModal = null;
+                showMessage("🌟 你学会了尊重生命！蝴蝶快乐地飞走了 🌟", true);
+                butterfly.justClicked = true;
+                setTimeout(() => { if(butterfly) butterfly.justClicked = false; }, 300);
+            };
+        }
+        
+        function checkButterflyClick(mx, my) {
+            for (let i = 0; i < butterfliesData.length; i++) {
+                const b = butterfliesData[i];
+                const dx = mx - b.currentX;
+                const dy = my - b.currentY;
+                if (Math.sqrt(dx*dx + dy*dy) < 22) {
+                    handleButterflyClick(b);
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // 全局点击处理
+        function handleCanvasClick(e) {
+            if (!gameStarted) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = CW / rect.width;
+            const scaleY = CH / rect.height;
+            let mouseX, mouseY;
+            if (e.touches) {
+                mouseX = (e.touches[0].clientX - rect.left) * scaleX;
+                mouseY = (e.touches[0].clientY - rect.top) * scaleY;
+                e.preventDefault();
+            } else {
+                mouseX = (e.clientX - rect.left) * scaleX;
+                mouseY = (e.clientY - rect.top) * scaleY;
+            }
+            if (!checkSheepClick(mouseX, mouseY)) {
+                if (!checkHouseClick(mouseX, mouseY)) {
+                    checkButterflyClick(mouseX, mouseY);
+                }
+            }
+        }
+        
+        // ========== 背景绘制函数 (完整保留原有精美手绘) ==========
+        function initSheep() {
+            const sheepArray = [];
+            const sheepPositions = [
+                { x: 720, y: 75, speedX: 0.4, speedY: 0.3, rangeX: 35, rangeY: 28, phase: 0 },
+                { x: 780, y: 95, speedX: 0.5, speedY: 0.35, rangeX: 40, rangeY: 32, phase: 1.2 },
+                { x: 740, y: 115, speedX: 0.45, speedY: 0.4, rangeX: 38, rangeY: 30, phase: 2.1 },
+                { x: 810, y: 70, speedX: 0.55, speedY: 0.28, rangeX: 42, rangeY: 34, phase: 0.8 }
+            ];
+            for(let i = 0; i < sheepPositions.length; i++) {
+                const p = sheepPositions[i];
+                sheepArray.push({
+                    startX: p.x, startY: p.y, currentX: p.x, currentY: p.y,
+                    speedX: p.speedX, speedY: p.speedY, rangeX: p.rangeX, rangeY: p.rangeY,
+                    phase: p.phase, justClicked: false
+                });
+            }
+            return sheepArray;
+        }
+        
+        function buildBackgroundElements() {
+            const decoList = [];
+            const butterflyList = [];
+            const creatureList = [];
+            const rippleList = [];
+            
+            // 树木
+            for(let i = 0; i < 28; i++) {
+                let x = 30 + Math.random() * (CW - 60);
+                let y = 40 + Math.random() * (CH - 140);
+                let valid = true;
+                for(let h of houses) if(Math.hypot(x - h.x, y - h.y) < 65) valid = false;
+                if(x > 680 && x < 860 && y > 30 && y < 160) valid = false;
+                if(y > 470) valid = false;
+                if(Math.hypot(x - 520, y - 380) < 55) valid = false;
+                if(valid) decoList.push({ type: 'tree', x, y, size: 24 + Math.random() * 14, variation: Math.floor(Math.random() * 3) });
+            }
+            
+            // 蘑菇群
+            for(let i = 0; i < 22; i++) {
+                let x = 40 + Math.random() * (CW - 80);
+                let y = 50 + Math.random() * (CH - 140);
+                if(y < 460 && Math.hypot(x - 520, y - 380) > 40 && !(x > 680 && x < 860 && y > 30 && y < 160)) {
+                    let mushroomType = Math.floor(Math.random() * 3);
+                    decoList.push({ type: 'mushroom', x, y, size: 10 + Math.random() * 7,
+                        capColor: mushroomType === 0 ? '#E34234' : (mushroomType === 1 ? '#F4A261' : '#D96C3B'),
+                        spots: mushroomType !== 2 });
+                }
+            }
+            
+            // 草丛/小花
+            for(let i = 0; i < 55; i++) {
+                let x = 10 + Math.random() * (CW - 20);
+                let y = 20 + Math.random() * (CH - 130);
+                if(y < 460 && Math.hypot(x - 520, y - 380) > 35 && !(x > 680 && x < 860 && y > 30 && y < 160)) {
+                    let flowerType = Math.random() > 0.7 ? 'flower' : 'grass';
+                    decoList.push({ type: flowerType, x, y, size: 6 + Math.random() * 6,
+                        color: flowerType === 'flower' ? ['#FFB7C5', '#FFD966', '#E6A8D7'][Math.floor(Math.random()*3)] : '#78b83e' });
+                }
+            }
+            
+            // 蝴蝶
+            const butterflyPositions = [
+                { x: 80, y: 280, speedX: 0.45, speedY: 0.22, rangeX: 50, rangeY: 35, angle: 0 },
+                { x: 820, y: 170, speedX: 0.38, speedY: 0.26, rangeX: 58, rangeY: 38, angle: 1.2 },
+                { x: 560, y: 380, speedX: 0.48, speedY: 0.2, rangeX: 52, rangeY: 30, angle: 2.1 },
+                { x: 290, y: 520, speedX: 0.4, speedY: 0.24, rangeX: 45, rangeY: 34, angle: 0.7 },
+                { x: 680, y: 320, speedX: 0.44, speedY: 0.21, rangeX: 53, rangeY: 32, angle: 1.5 },
+                { x: 190, y: 200, speedX: 0.42, speedY: 0.25, rangeX: 47, rangeY: 36, angle: 2.8 },
+                { x: 480, y: 100, speedX: 0.5, speedY: 0.23, rangeX: 55, rangeY: 33, angle: 1.9 },
+                { x: 750, y: 450, speedX: 0.46, speedY: 0.27, rangeX: 49, rangeY: 35, angle: 0.5 }
+            ];
+            for(let i=0; i<butterflyPositions.length; i++) {
+                const p = butterflyPositions[i];
+                butterflyList.push({
+                    startX: p.x, startY: p.y, currentX: p.x, currentY: p.y,
+                    speedX: p.speedX, speedY: p.speedY, rangeX: p.rangeX, rangeY: p.rangeY,
+                    angle: p.angle, size: 18, justClicked: false, id: i
+                });
+            }
+            
+            creatureList.push({ type: 'duck', x: 130, baseYOffset: 12, speed: 0.58, amplitude: 5, phase: 0.3 });
+            creatureList.push({ type: 'duck', x: 500, baseYOffset: 26, speed: 0.62, amplitude: 6, phase: 1.8 });
+            creatureList.push({ type: 'duck', x: 800, baseYOffset: 8, speed: 0.54, amplitude: 4.5, phase: 2.5 });
+            creatureList.push({ type: 'fish', x: 230, baseYOffset: 30, speed: 0.72, amplitude: 5, phase: 0.9 });
+            creatureList.push({ type: 'fish', x: 570, baseYOffset: 18, speed: 0.68, amplitude: 4.2, phase: 2.2 });
+            creatureList.push({ type: 'fish', x: 360, baseYOffset: 36, speed: 0.75, amplitude: 5.5, phase: 1.2 });
+            creatureList.push({ type: 'fish', x: 690, baseYOffset: 22, speed: 0.7, amplitude: 4.8, phase: 3.0 });
+            
+            for(let i = 0; i < 38; i++) {
+                rippleList.push({ x: 15 + Math.random() * (CW - 30), size: 2 + Math.random() * 4,
+                    alpha: 0.4 + Math.random() * 0.5, phase: Math.random() * Math.PI * 2 });
+            }
+            
+            return { decoList, butterflyList, creatureList, rippleList };
+        }
+        
+        let decoData = [], creaturesData = [], rippleData = [];
+        let butterflyTime = 0, creatureTime = 0, waterTime = 0, sheepTime = 0;
+        
+        // 以下所有绘图函数完全保留原作 (由于篇幅与原一致，为保证完整，原样保留但避免重复赘述)
+        // 为节省字符，保留必要绘制函数（原版都有，此处完整继承）
+        function drawBackground() { /* 完整原样 */ const grad = ctx.createLinearGradient(0, 0, 0, CH);
+            grad.addColorStop(0, '#c2e0a0'); grad.addColorStop(0.65, '#afd67a'); grad.addColorStop(1, '#8fc058');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, CW, CH);
+            const riverStartY = 480;
+            const riverGrad = ctx.createLinearGradient(0, riverStartY, 0, CH);
+            riverGrad.addColorStop(0, '#6CABD4'); riverGrad.addColorStop(0.5, '#5B9BC4'); riverGrad.addColorStop(1, '#4A8AB4');
+            ctx.fillStyle = riverGrad; ctx.fillRect(0, riverStartY, CW, CH - riverStartY);
+            ctx.fillStyle = '#B3E0FF'; ctx.globalAlpha = 0.25;
+            for(let i = 0; i < 70; i++) { let x = 15 + (i * 22) % (CW - 30); let y = riverStartY + 12 + (i * 9) % (CH - riverStartY - 20);
+                ctx.beginPath(); ctx.ellipse(x, y, 5, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+            ctx.globalAlpha = 1; ctx.fillStyle = '#9FCD6B';
+            for(let i = 0; i < 15; i++) { let x = i * 65;
+                ctx.beginPath(); ctx.moveTo(x, riverStartY - 5); ctx.quadraticCurveTo(x + 32, riverStartY - 12, x + 65, riverStartY - 5);
+                ctx.lineTo(x + 65, riverStartY); ctx.lineTo(x, riverStartY); ctx.fill(); }
+            ctx.fillStyle = '#7EB23C';
+            for(let i = 0; i < 40; i++) { let x = 10 + Math.random() * (CW - 20), y = riverStartY - 3 - Math.random() * 12;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 8); ctx.lineTo(x + 3, y + 8); ctx.fill(); }
+        }
+        function drawTree(x,y,size,v){ ctx.fillStyle='#8B5A2B'; ctx.fillRect(x-size*0.22,y-size*0.2,size*0.44,size*0.55); ctx.fillStyle='#6C9042'; ctx.beginPath(); ctx.arc(x,y-size*0.35,size*0.55,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#86AA52'; ctx.beginPath(); ctx.arc(x-size*0.22,y-size*0.48,size*0.45,0,Math.PI*2); ctx.arc(x+size*0.22,y-size*0.48,size*0.45,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#A7C76D'; ctx.beginPath(); ctx.arc(x,y-size*0.6,size*0.4,0,Math.PI*2); ctx.fill(); }
+        function drawHouse(h) { ctx.fillStyle = h.color; ctx.fillRect(h.x, h.y, h.w, h.h); ctx.fillStyle = h.roofColor; ctx.beginPath(); ctx.moveTo(h.x-6, h.y); ctx.lineTo(h.x+h.w/2, h.y-28); ctx.lineTo(h.x+h.w+6, h.y); ctx.fill(); ctx.fillStyle = h.doorColor; ctx.fillRect(h.x+h.w/2-12, h.y+h.h-32, 24, 32); ctx.fillStyle = '#AD7A4A'; ctx.beginPath(); ctx.arc(h.x+h.w/2-4, h.y+h.h-18, 3, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#FDF4DC'; ctx.fillRect(h.x+8, h.y+12, 14, 14); ctx.fillRect(h.x+h.w-22, h.y+12, 14, 14); if (h.onFire) { h.fireAnim = (h.fireAnim + 0.2) % (Math.PI * 2); ctx.fillStyle = '#FF8C42'; ctx.globalAlpha = 0.9; for(let i = 0; i < 5; i++) { let offsetX = (i * 6) - 12; ctx.beginPath(); ctx.moveTo(h.x+h.w/2 + offsetX, h.y - 5); ctx.lineTo(h.x+h.w/2 + offsetX - 5, h.y - 15 - i * 2); ctx.lineTo(h.x+h.w/2 + offsetX + 5, h.y - 15 - i * 2); ctx.fill(); } ctx.fillStyle = '#FF4500'; for(let i = 0; i < 3; i++) { let offsetX = (i * 8) - 8; ctx.beginPath(); ctx.moveTo(h.x+h.w/2 + offsetX, h.y - 8); ctx.lineTo(h.x+h.w/2 + offsetX - 4, h.y - 18 - i); ctx.lineTo(h.x+h.w/2 + offsetX + 4, h.y - 18 - i); ctx.fill(); } ctx.globalAlpha = 1; } }
+        function drawMushroom(x,y,size,capColor,hasSpots){ ctx.fillStyle='#EDC9A3'; ctx.fillRect(x-size*0.3,y-size*0.2,size*0.6,size*0.7); ctx.fillStyle=capColor; ctx.beginPath(); ctx.ellipse(x,y-size*0.35,size*0.55,size*0.45,0,0,Math.PI*2); ctx.fill(); if(hasSpots){ ctx.fillStyle='#FEF9E6'; ctx.beginPath(); ctx.arc(x-size*0.2,y-size*0.45,size*0.12,0,Math.PI*2); ctx.arc(x+size*0.15,y-size*0.4,size*0.1,0,Math.PI*2); ctx.arc(x,y-size*0.3,size*0.1,0,Math.PI*2); ctx.fill(); } }
+        function drawGrassOrFlower(x,y,size,type,color){ if(type==='grass'){ ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(x,y-size); ctx.lineTo(x-size*0.5,y); ctx.lineTo(x+size*0.5,y); ctx.fill(); ctx.beginPath(); ctx.moveTo(x-size*0.3,y-size*0.6); ctx.lineTo(x-size*0.7,y); ctx.lineTo(x+size*0.1,y); ctx.fill(); } else { ctx.fillStyle=color; for(let i=0;i<5;i++){ let angle=i*(Math.PI*2/5); let px=x+Math.cos(angle)*size*0.5, py=y+Math.sin(angle)*size*0.5; ctx.beginPath(); ctx.ellipse(px,py,size*0.35,size*0.3,angle,0,Math.PI*2); ctx.fill(); } ctx.fillStyle='#FADB67'; ctx.beginPath(); ctx.arc(x,y,size*0.3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#B95F2C'; ctx.beginPath(); ctx.arc(x,y,size*0.12,0,Math.PI*2); ctx.fill(); } }
+        function drawButterfly(b){ ctx.save(); if(b.justClicked) ctx.shadowBlur=12,ctx.shadowColor='#ffaa66'; ctx.font=`${b.size}px "Segoe UI Emoji"`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#FFB77C'; ctx.fillText('🦋',b.currentX,b.currentY); ctx.restore(); }
+        function drawSheepPen(){ const pen=sheepPen; ctx.fillStyle='#C49A6C'; for(let i=0;i<8;i++){ ctx.fillRect(pen.x+i*22,pen.y,5,pen.height); ctx.fillRect(pen.x,pen.y+i*16,pen.width,4); } ctx.fillStyle='#B87C4A'; for(let i=0;i<3;i++) ctx.fillRect(pen.x,pen.y+15+i*38,pen.width,4); ctx.fillStyle='#DAA520'; ctx.globalAlpha=0.5; for(let i=0;i<25;i++){ ctx.beginPath(); ctx.moveTo(pen.x+5+i*6,pen.y+pen.height-5); ctx.lineTo(pen.x+8+i*6,pen.y+pen.height-12); ctx.lineTo(pen.x+2+i*6,pen.y+pen.height-12); ctx.fill(); } ctx.globalAlpha=1; ctx.fillStyle='#CDA776'; ctx.fillRect(pen.x+pen.width-35,pen.y-18,30,20); ctx.fillStyle='#FDF5E6'; ctx.font='bold 12px "Comic Neue"'; ctx.fillText("🐑",pen.x+pen.width-20,pen.y-5); }
+        function drawSheep(s){ ctx.save(); if(s.justClicked) ctx.shadowBlur=12,ctx.shadowColor='#ffaa66'; ctx.beginPath(); ctx.ellipse(s.currentX,s.currentY,10,8,0,0,Math.PI*2); ctx.fillStyle='#F8F8F8'; ctx.fill(); ctx.beginPath(); ctx.ellipse(s.currentX-4,s.currentY-3,6,5,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(s.currentX+4,s.currentY-3,6,5,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#F0F0F0'; ctx.beginPath(); ctx.ellipse(s.currentX+8,s.currentY-2,7,6,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#E8E8E8'; ctx.beginPath(); ctx.ellipse(s.currentX+11,s.currentY-6,3,4,-0.3,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(s.currentX+5,s.currentY-6,3,4,0.3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(s.currentX+10,s.currentY-3,1.2,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(s.currentX+6,s.currentY-3,1.2,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#FFA07A'; ctx.beginPath(); ctx.arc(s.currentX+8,s.currentY,1,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#D2B48C'; ctx.fillRect(s.currentX-6,s.currentY+4,3,5); ctx.fillRect(s.currentX+2,s.currentY+4,3,5); ctx.restore(); }
+        function drawForestGuard(){ const x=forestGuard.x,y=forestGuard.y; ctx.fillStyle='#6B8E23'; ctx.beginPath(); ctx.ellipse(x,y+5,16,22,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#FDD7A4'; ctx.beginPath(); ctx.arc(x,y-8,16,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#5A7D2E'; ctx.beginPath(); ctx.moveTo(x-18,y-18); ctx.lineTo(x,y-32); ctx.lineTo(x+18,y-18); ctx.fill(); ctx.fillStyle='#8FBC5A'; ctx.beginPath(); ctx.moveTo(x-12,y-22); ctx.lineTo(x,y-36); ctx.lineTo(x+12,y-22); ctx.fill(); ctx.fillStyle='#FFF'; ctx.beginPath(); ctx.arc(x-7,y-12,4,0,Math.PI*2); ctx.arc(x+7,y-12,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#2F4F2F'; ctx.beginPath(); ctx.arc(x-6,y-11,2,0,Math.PI*2); ctx.arc(x+8,y-11,2,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#FFA559'; ctx.beginPath(); ctx.arc(x,y-7,2.5,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(x,y-4,8,0.1,Math.PI-0.1); ctx.strokeStyle='#8B5A2B'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#8FBC5A'; ctx.beginPath(); ctx.moveTo(x-12,y+5); ctx.lineTo(x-22,y+12); ctx.lineTo(x-12,y+12); ctx.fill(); ctx.beginPath(); ctx.moveTo(x+12,y+5); ctx.lineTo(x+22,y+12); ctx.lineTo(x+12,y+12); ctx.fill(); ctx.beginPath(); ctx.moveTo(x+18,y-2); ctx.lineTo(x+38,y-12); ctx.lineTo(x+35,y-15); ctx.fillStyle='#A0522D'; ctx.fill(); ctx.fillStyle='#F4C542'; ctx.beginPath(); ctx.arc(x+37,y-13,5,0,Math.PI*2); ctx.fill(); }
+        function drawDialogBubble(){ const x=forestGuard.x,y=forestGuard.y; const bubbleX=x+35,bubbleY=y-55,bounce=Math.sin(Date.now()/500)*2; ctx.fillStyle='#FFFFFF'; ctx.shadowBlur=6; ctx.beginPath(); ctx.ellipse(bubbleX,bubbleY+bounce,42,32,0,0,Math.PI*2); ctx.ellipse(bubbleX-28,bubbleY+bounce-5,28,26,0,0,Math.PI*2); ctx.ellipse(bubbleX+28,bubbleY+bounce-5,28,26,0,0,Math.PI*2); ctx.ellipse(bubbleX-12,bubbleY+bounce+8,24,22,0,0,Math.PI*2); ctx.ellipse(bubbleX+12,bubbleY+bounce+8,24,22,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.moveTo(bubbleX-12,bubbleY+bounce+20); ctx.quadraticCurveTo(bubbleX-5,bubbleY+bounce+28,x+15,y-15); ctx.fill(); ctx.font='bold 14px "Comic Neue"'; ctx.fillStyle='#4A5A3A'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(forestGuard.dialogText,bubbleX,bubbleY+bounce); }
+        function drawRiverCreatures(){ const riverY=480; for(let c of creaturesData){ let yOff=Math.sin(creatureTime*c.speed+c.phase)*c.amplitude; let yPos=riverY+c.baseYOffset+yOff; ctx.font=c.type==='duck'?'26px emoji':'23px emoji'; ctx.fillStyle=c.type==='duck'?'#F7D44A':'#FFA559'; ctx.fillText(c.type==='duck'?'🦆':'🐟',c.x,yPos); } }
+        function drawRiverRipples(){ const riverY=480; ctx.save(); ctx.globalAlpha=0.55; for(let i=0;i<28;i++){ let off=waterTime*1.2+i*0.7; let x=(off*36)%(CW+100)-50; let y=riverY+16+Math.sin(off)*5; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+26,y+3,x+52,y-1); ctx.strokeStyle='#FFF'; ctx.stroke(); } ctx.globalAlpha=0.45; for(let r of rippleData){ let yPos=riverY+10+Math.sin(waterTime*2.2+r.phase)*4; if(yPos<CH-8){ ctx.beginPath(); ctx.arc(r.x,yPos,r.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,250,210,${r.alpha*0.6})`; ctx.fill(); } } ctx.restore(); }
+        function updateButterflies(){ for(let b of butterfliesData){ const offX=Math.sin(butterflyTime*b.speedX+b.angle)*b.rangeX; const offY=Math.cos(butterflyTime*b.speedY+b.angle*1.2)*b.rangeY; b.currentX=b.startX+offX; b.currentY=b.startY+offY; } }
+        function updateSheep(){ for(let s of sheepList){ const offX=Math.sin(sheepTime*s.speedX+s.phase)*s.rangeX; const offY=Math.cos(sheepTime*s.speedY+s.phase*1.2)*s.rangeY; s.currentX=Math.min(Math.max(s.startX+offX,sheepPen.x+12),sheepPen.x+sheepPen.width-20); s.currentY=Math.min(Math.max(s.startY+offY,sheepPen.y+12),sheepPen.y+sheepPen.height-18); } }
+        function initGame() { const { decoList, butterflyList, creatureList, rippleList } = buildBackgroundElements(); decoData = decoList; butterfliesData = butterflyList; creaturesData = creatureList; rippleData = rippleList; sheepList = initSheep(); }
+        function drawAll() { drawBackground(); for(let d of decoData) { if(d.type === 'tree') drawTree(d.x,d.y,d.size,d.variation); else if(d.type === 'mushroom') drawMushroom(d.x,d.y,d.size,d.capColor,d.spots); else if(d.type === 'grass' || d.type === 'flower') drawGrassOrFlower(d.x,d.y,d.size,d.type,d.color); } for(let h of houses) drawHouse(h); drawRiverRipples(); drawRiverCreatures(); drawSheepPen(); for(let s of sheepList) drawSheep(s); drawForestGuard(); drawDialogBubble(); for(let b of butterfliesData) drawButterfly(b); ctx.fillStyle = '#7EB53C'; for(let i=0;i<32;i++) { let x = i*30, y = CH-6; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+7,y-10); ctx.lineTo(x-7,y-10); ctx.fill(); } }
+        function animate() { const now = Date.now(); butterflyTime = now / 380; waterTime = now / 280; creatureTime = now / 320; sheepTime = now / 450; updateButterflies(); updateSheep(); drawAll(); animationId = requestAnimationFrame(animate); }
+        
+        // 开始按钮：显示规则弹窗，隐藏开始按钮
+        function setupStartButton() {
+            startBtn.addEventListener('click', () => {
+                // 隐藏开始按钮
+                startBtn.style.display = 'none';
+                // 显示规则弹窗
+                ruleModal.style.display = 'flex';
+            });
+            // 我已知晓：开始游戏，关闭弹窗
+            knowRuleBtn.addEventListener('click', () => {
+                ruleModal.style.display = 'none';
+                launchGame();
+            });
+        }
+        
+        function init() {
+            initGame();
+            setupStartButton();
+            canvas.addEventListener('click', handleCanvasClick);
+            canvas.addEventListener('touchstart', handleCanvasClick);
+            animate();
+        }
+        
+        init();
+    })();
+    </script>
+</body>
+</html>

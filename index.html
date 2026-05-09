@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
+    <title>探索生命之旅——敬畏生命</title>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 14px;
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            width: 100%;
+            /* ------------ 背景图修改处 ------------ */
+            background-image: url('img/beijing.jpg'); /* 替换成你的图片地址（本地/网络） */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            /* -------------------------------------- */
+            position: relative;
+            overflow-x: hidden;
+            font-family: "Comic Sans MS", "幼圆", "Microsoft YaHei", sans-serif;
+        }
+
+        /* 主容器 - 完全响应式居中 */
+        .main-container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            padding: 2rem 1rem;
+        }
+
+        /* 标题使用 clamp 实现流畅缩放 */
+        .title-wrapper {
+            display: inline-block;
+            padding: 1.5rem 3rem;
+            margin: 0 0 2rem 0;
+            background: #fff8e1;
+            border-radius: 20px 8px 30px 10px;
+            clip-path: polygon(5% 0%, 100% 5%, 95% 100%, 0% 95%);
+            box-shadow: 0 5px 10px rgba(255, 225, 53, 0.2);
+            animation: fadeIn 1s ease-out forwards;
+            opacity: 0;
+            text-align: center;
+        }
+
+        /* 响应式标题大小 - 使用 clamp 让字体随屏幕缩放 */
+        .title-top {
+            font-size: clamp(1.8rem, 8vw, 3.5rem);
+            color: #8B4513;
+            font-weight: 900;
+            text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+            margin: 0 0 0.5rem 0;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .title-bottom {
+            font-size: clamp(2.2rem, 10vw, 4.5rem);
+            color: #8B4513;
+            font-weight: 900;
+            text-shadow: 0 3px 0 rgba(255,225,53,0.4);
+            margin: 0;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        /* START 按钮 - 完全响应式，移除固定偏移 */
+        .start-btn {
+            background: #FFE135;
+            border: 3px solid #DAA520;
+            border-radius: 60px;
+            padding: clamp(0.7rem, 3vw, 1rem) clamp(2rem, 8vw, 4rem);
+            font-size: clamp(1.6rem, 6vw, 2.4rem);
+            color: #8B4513;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-shadow: 0 2px 0 rgba(255,255,255,0.5);
+            box-shadow: 0 4px 8px rgba(218, 165, 32, 0.3);
+            animation: fadeIn 1s ease-out 0.5s forwards;
+            opacity: 0;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 2rem;
+            /* 移除固定偏移，使用 flex 居中 */
+            position: static;
+            transform: none;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 12px rgba(218, 165, 32, 0.4);
+            background: #FFEE78;
+            border-color: #C89A2E;
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 4px rgba(218, 165, 32, 0.3);
+        }
+
+        /* 守卫角色 - 右下角自适应 */
+        .potato-character {
+            position: fixed;
+            right: clamp(10px, 4vw, 50px);
+            bottom: clamp(10px, 4vw, 30px);
+            width: clamp(120px, 25vw, 240px);
+            max-width: 240px;
+            min-width: 100px;
+            z-index: 10;
+            animation: slideInBounceRight 1.8s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateX(100%);
+            pointer-events: none;
+        }
+
+        /* 狐狸角色 - 左下角自适应 */
+        .potato-charactertwo {
+            position: fixed;
+            left: clamp(10px, 4vw, 50px);
+            bottom: clamp(10px, 4vw, 30px);
+            width: clamp(120px, 25vw, 240px);
+            max-width: 240px;
+            min-width: 100px;
+            z-index: 10;
+            animation: slideInBounceLeft 1.8s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        /* 守卫的气泡 - 响应式位置和大小 */
+        .speech-bubble {
+            position: absolute;
+            top: clamp(-80px, -15vw, -60px);
+            left: clamp(-160px, -30vw, -200px);
+            background: white;
+            border: 2px solid #DAA520;
+            padding: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 20px);
+            border-radius: 20px 8px 20px 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            font-size: clamp(1rem, 3.5vw, 1.5rem);
+            color: #8B4513;
+            font-weight: bold;
+            letter-spacing: 1px;
+            width: max-content;
+            max-width: clamp(180px, 40vw, 280px);
+            text-align: center;
+            animation: bubbleFade 1s ease-out 1s forwards;
+            opacity: 0;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+            filter: drop-shadow(0 -2px 0 #DAA520);
+        }
+
+        /* 动画定义 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 守卫动画：从右向左弹跳 */
+        @keyframes slideInBounceRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            70% { transform: translateX(-8px); opacity: 1; }
+            85% { transform: translateX(4px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* 狐狸动画：从左向右弹跳 */
+        @keyframes slideInBounceLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            70% { transform: translateX(8px); opacity: 1; }
+            85% { transform: translateX(-4px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes bubbleFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 极端小屏优化 (宽度 < 400px) */
+        @media (max-width: 480px) {
+            .title-top {
+                white-space: normal;
+                font-size: clamp(1.4rem, 7vw, 2rem);
+            }
+            .title-bottom {
+                white-space: normal;
+                font-size: clamp(1.8rem, 8vw, 2.8rem);
+            }
+            .title-wrapper {
+                padding: 1rem 1.5rem;
+                margin: 0 0 1.5rem 0;
+            }
+            .speech-bubble {
+                font-size: 0.85rem;
+                max-width: 150px;
+                padding: 6px 10px;
+                top: -70px;
+                left: -130px;
+            }
+            .speech-bubble::after {
+                right: 15px;
+                bottom: -8px;
+                border-top: 8px solid white;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+            }
+        }
+
+        /* 平板竖屏优化 */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .potato-character {
+                width: 180px;
+                right: 30px;
+                bottom: 25px;
+            }
+            .potato-charactertwo {
+                width: 180px;
+                left: 30px;
+                bottom: 25px;
+            }
+            .speech-bubble {
+                font-size: 1.2rem;
+                max-width: 220px;
+                left: -170px;
+                top: -65px;
+            }
+        }
+
+        /* 大屏优化，保持比例 */
+        @media (min-width: 1440px) {
+            .potato-character {
+                width: 260px;
+                right: 60px;
+                bottom: 40px;
+            }
+            .potato-charactertwo {
+                width: 260px;
+                left: 60px;
+                bottom: 40px;
+            }
+            .speech-bubble {
+                font-size: 1.6rem;
+                max-width: 320px;
+                left: -220px;
+                top: -80px;
+            }
+        }
+
+        /* 横屏模式优化（避免角色遮挡内容） */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .main-container {
+                padding: 0.5rem 1rem;
+                min-height: auto;
+            }
+            .title-wrapper {
+                margin: 0 0 0.8rem 0;
+                padding: 0.6rem 1.5rem;
+            }
+            .start-btn {
+                margin-top: 0.8rem;
+                padding: 0.5rem 1.8rem;
+            }
+            .potato-character, .potato-charactertwo {
+                width: 100px;
+                bottom: 8px;
+            }
+            .speech-bubble {
+                font-size: 0.8rem;
+                max-width: 140px;
+                padding: 5px 8px;
+                top: -55px;
+                left: -110px;
+            }
+            .title-top {
+                font-size: 1.4rem;
+            }
+            .title-bottom {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="title-wrapper">
+            <div class="title-top">探索生命之旅—</div>
+            <div class="title-bottom">敬畏生命</div>
+        </div>
+        <a href="choics.html" class="start-btn">START</a>
+    </div>
+
+    <!-- 守卫：右下角固定，动画从右向左 -->
+    <div class="potato-character">
+        <div class="speech-bubble">现在和我一起开始新的探索旅程吧！</div>
+        <img src="img/shouwei.gif" alt="生命探索小向导" style="width: 100%; display: block;">
+    </div>
+
+    <!-- 狐狸：左下角固定，动画从左向右 -->
+    <div class="potato-charactertwo">
+        <img src="img/fox.gif" alt="狐狸角色" style="width: 100%; display: block;">
+    </div>
+</body>
+</html>
